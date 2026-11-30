@@ -130,7 +130,7 @@ The Stories tab (`STORIES.md`, `STORY_LESSONS.md`) has 18 physics lessons that l
 
 ## Notes for implementation later
 
-- Same architecture as Algebra/Arithmetic: one `<subject>.json` (Learn content) + one `<subject>_generators.js` (Practice, 2-4 hand-written generator/checker pairs per topic), registered in `SUBJECTS` in `app.js`.
-- Geometry and some Physics topics (projectile motion, circles, transformations) are good candidates for the existing Highcharts chart infrastructure (`sampleFn`, `circlePoints`, `transformSquare`, etc. in `core.js`) — may want a couple of new geometry-specific chart helpers (e.g. drawing a labeled polygon/triangle from vertices).
-- Calculus checkers can mostly reuse the existing numeric-equivalence approach (`checkExpressionEquiv`/`evalExprAt` in `core.js`) for derivative/antiderivative answers, same as the rational-expression generators do today.
+- Same architecture as Algebra/Arithmetic: `practice/<subject>.json` (Learn content) + `practice/<subject>.js` (Practice, 2-4 hand-written generator/checker pairs per topic, an ES module importing helpers from `practice/core.js`), registered in `SUBJECTS` in `practice/subjects.js`.
+- Geometry and some Physics topics (projectile motion, circles, transformations) are good candidates for the existing Highcharts chart infrastructure (`sampleFn`, `circlePoints`, `transformSquare`, etc. in `practice/core.js`) — may want a couple of new geometry-specific chart helpers (e.g. drawing a labeled polygon/triangle from vertices).
+- Calculus checkers can mostly reuse the existing numeric-equivalence approach (`checkExpressionEquiv`/`evalExprAt` in `practice/core.js`) for derivative/antiderivative answers, same as the rational-expression generators do today.
 - Physics problems are just algebra with units in the prompt — no new checking machinery needed, but prompts/answers should state units explicitly and decide whether the grader requires them (recommend: grade the numeric value only, state the expected unit in the prompt/label).

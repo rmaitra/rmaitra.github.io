@@ -120,13 +120,13 @@ New block types:
 
 In-story problems are **checked** (the learner sees right or wrong), but they **do not count toward the scoreboard**, just as the Italian lesson checks don't feed SRS. The lesson is for learning, and the scoreboard stays a measure of practice. The recap reports "4 of 5 solved without hints" for the learner's own information.
 
-Answer checking uses what `core.js` already has:
+Answer checking lives in `stories/answers.js` (built: `number`, `set`). The planned checks reuse what `practice/core.js` already has:
 
 | `check` | Uses | Example |
 |---|---|---|
 | `number` | tolerance compare (`tol`, default 1e-6 relative) | Earth's circumference in stadia |
 | `quantity` | `number` plus a `unit` label shown after the field and a looser default tolerance (1% relative), since physical data is measured. The unit is stated, not graded, following the plan in `ROADMAP.md`. | The Moon's acceleration: 0.00272 m/s² |
-| `fraction` | the fraction checker from `arithmetic_generators.js` (including the "right value, but reduce it" message) | Ahmes' loaves: \(\tfrac{7}{10}\) |
+| `fraction` | the fraction checker from `practice/arithmetic.js` (including the "right value, but reduce it" message) | Ahmes' loaves: \(\tfrac{7}{10}\) |
 | `expr` | `checkExpressionEquiv(user, ref)` with `ref` as an expression string | "Write the area of the L-shape": `x^2+10*x` |
 | `points` | `parsePoints` + `pointSetsMatch` | Kepler's foci |
 | `choice` | index | "Which is larger?" |
@@ -208,7 +208,7 @@ The visual style is chunky pixel art in the app's dark palette. Everything is dr
 - **More kit parts** as lessons need them: Alexandria's harbour, a Greek colonnade, a Renaissance study, a telescope, 1960s NASA desks.
 - **A journey map on the timeline:** needs coordinates for all 55 lessons.
 
-## 3. Data model: `math/stories.json`
+## 3. Data model: `math/lessons/`
 
 This follows the Italiano pattern: all content is in JSON and the app contains no lesson text. Math inside text uses KaTeX `\\( … \\)` as in the existing JSON. `*term*` marks a key term (highlighted, and it links to its Notebook page once learned).
 
@@ -266,13 +266,13 @@ This follows the Italiano pattern: all content is in JSON and the app contains n
 
 Notebook contents are derived from finished lessons, not stored separately.
 
-**As built**, `stories.json` splits the two roles of a lesson:
-- `lessons` holds the timeline entry for all 55 lessons (`id`, `order`, `act`, `year`, `place`, `title`, `people`, `strands`, and `review` for Crossroads).
-- `content[id]` holds a built lesson's `role`, `goals`, `practiceLinks`, `sources` and `steps`.
+**As built** (split into files 2026-11-30), the two roles of a lesson live in separate files:
+- `lessons/index.json` holds `acts`, `strands` and the timeline entry for all 55 lessons (`id`, `order`, `act`, `year`, `place`, `title`, `people`, `strands`, `review` for Crossroads, and `"built": true` once the lesson exists).
+- `lessons/<id>.json` holds a built lesson's `id` (matching the file name), `role`, `goals`, `practiceLinks`, `sources`, `characters` and `steps`. The player fetches it only when the lesson is opened.
 
-A lesson counts as built, and becomes clickable on the timeline, as soon as it has a `content` entry.
+To add a lesson: write `lessons/<id>.json` and set `"built": true` on its timeline entry. `check-stories.mjs` fails if either is missing without the other. Saved progress stores each lesson's beat count (`total`) so the home page can draw its meter without loading the lesson file.
 
-**Block types built:** `scene`, `heading`, `text`, `person`, `quote`, `thenNow`, `check`, `problem` (checks `number` and `set`, where `set` means several answers in any order; optional `unit` label), `widget` (`completeSquare`, `balance`, `sunRays`, `noonSun`, `sieve`), `derive` (with an optional `notebook` page), `note`, `list` (then/now rows), `dialogue` (the `practice` speaker's lines become choices), `meanwhile`, `application` (with a nested `widget` and/or `problem`; Next waits for both) and the generated `recap`.
+**Block types built** (one module per family in `stories/blocks/`, listed in `stories/blocks/index.js`): `scene`, `heading`, `text`, `person`, `quote`, `thenNow`, `check`, `problem` (checks `number` and `set`, where `set` means several answers in any order; optional `unit` label), `widget` (`completeSquare`, `balance`, `sunRays`, `noonSun`, `sieve`), `derive` (with an optional `notebook` page), `note`, `list` (then/now rows), `dialogue` (the `practice` speaker's lines become choices), `meanwhile`, `application` (with a nested `widget` and/or `problem`; Next waits for both) and the generated `recap`.
 
 **Calculator** ✅: a problem with `"calculator": true` gets a **Calculator** button that opens a strip inside the card:
 - You type an expression, and the result updates as you type. The keys × ÷ − ( ) √ x² Ans are there for phones.
@@ -288,14 +288,38 @@ A lesson counts as built, and becomes clickable on the timeline, as soon as it h
 
 ## 4. Architecture
 
-The math app is currently `index.html` + `core.js` + `generators.js` + `arithmetic_generators.js` + `app.js`, with global functions and JSON loaded with `fetch`. Additions:
+Plain HTML, CSS and JavaScript with no framework and no build step, served as static files by GitHub Pages. The app's code is native ES modules (`<script type="module">`, `import`/`export`); `math/package.json` sets `"type": "module"` so the Node tools import the same files. KaTeX and Highcharts come from CDNs as globals.
 
-| File | Contents |
-|---|---|
-| `stories.json` | Acts, strands, people, lessons (above). |
-| `stories.js` | The lesson player, ported from `language/app.js` (`lessonBeats`, `renderLesson`, `renderBeat`, resume, keyboard, read-aloud), the timeline home and the Notebook tab. |
-| `widgets.js` | The SVG widget registry. |
-| `app.js` (small changes) | Top navigation becomes **Stories · Algebra · Arithmetic · Notebook**; Stories is the default. `renderProblem`/`checkAnswer` are reworked a little so a `practice` block can mount one inside a lesson. |
+```
+math/
+  index.html, about.html
+  app.js                 entry module: Stories/subject tabs, Learn and Practice views
+  practice/              core.js (helpers), algebra.js + arithmetic.js (generators),
+                         subjects.js (the SUBJECTS table), algebra.json + arithmetic.json (Learn text)
+  stories/
+    stories.js           timeline home, lesson loading, the player loop (beats, Next holds, resume, recap)
+    answers.js           pure answer checker and calculator evaluator (also used by the validator)
+    dom.js               h(), rich(), math(), tex(), and accessors for the shared globals
+    blocks/              one module per step-type family; index.js lists them (the contract is documented there)
+    widgets/             one file per diagram; index.js lists them
+  lessons/               index.json (timeline) + <id>.json per built lesson
+  pixelart.js, pixelmap.js, narration.js, map-data.json
+                         classic scripts with one global each, because textbooks/ loads them too
+  code/                  the Code tab: viewer.js (file browser), analyze.js (finds functions, comments,
+                         and what calls what), viewer.css, files.json (generated list of files)
+  tools/                 check-stories.mjs, walkthrough.cjs, build-map.mjs, build-code-index.mjs
+```
+
+**The Code tab** (added 2026-11-30) lets anyone read the source inside the app: a folder tree, colour-coded files (highlight.js, loaded only when the tab opens), and an outline of each file's declarations. It shows each one's comment, what it calls and what calls it. `code/analyze.js` works all of this out in the browser from the files themselves, so only the *list* of files can go stale. After adding, moving or deleting a file, run `node math/tools/build-code-index.mjs`; `check-stories.mjs` fails until you do. Folder descriptions and notes for JSON files are in that tool's `NOTES`. Addresses are hashes (`#code/stories/stories.js:120`), so links and Back work.
+
+**Comments are part of the Code tab:** the comment directly above a declaration is its description (a trailing `// …` on the same line works for short ones), a file's opening comment is its summary, and `// ---------- Section ----------` rules become headings in the outline. Keep writing them that way.
+
+**Adding things:**
+- *A step type* (e.g. `experiment`): a module in `stories/blocks/` exporting `{ render(beat, live, ctx), beats?(step) }`, listed in `blocks/index.js`. `render` gets a `ctx` with `lesson`, `add`, `hold`/`release` (keep Next disabled until done), `setChoose` (number keys) and `memo`. The validator rejects step types not listed.
+- *A diagram:* `stories/widgets/<name>.js` with a default export `(el, params, api)`, listed in `widgets/index.js`.
+- *A practice subject:* its generators and Learn JSON in `practice/`, plus an entry in `practice/subjects.js`.
+
+**Shared with `textbooks/`:** `pixelart.js`, `pixelmap.js` and `narration.js` stay classic scripts because `textbooks/index.html` loads them by `<script src>`. `stories/dom.js` reaches them through `PixelArt()`, `PixelMap()` and `Narration()`. `narration.js` reads beat kinds (`derive`, `turn`, `lines`, …), so keep those names if a step type changes how it splits into beats.
 
 **Port or share the player?** Port it (copy and adapt). The beat and resume logic is the same, but most block types differ, and the two apps have different state shapes. If a third app appears, extract `/shared/lesson-player.js` then, with block types added as plugins. That matches the "generic engine" idea in `language/MULTILANGUAGE.md`.
 
@@ -359,7 +383,7 @@ The equivalent of the "How to write a lesson" rules in `language/LESSONS.md`:
    - **16 al-Khwarizmi** ✅ built first: algebra, balance and completing-the-square widgets.
    - **32 Galileo**: the first physics lesson; the ramp experiment, the odd-number rule and the parabola (it links to Algebra · Conic Sections).
    - Next after the pilot: **24 Cardano**, the most dramatic story, which leads into complex numbers.
-2. **Validation script** ✅ `node math/tools/check-stories.mjs`. It runs every problem's own answer through the real checker in `stories.js` (the answer must pass) and each `mistakes` value (it must fail and show its message). It also checks lesson ids and orders, acts, strands, widgets, practice links, quick-check indexes, dialogue speakers and wrong options, and balanced `\( \)` and `*term*` markers.
+2. **Validation script** ✅ `node math/tools/check-stories.mjs`. It imports the real checker from `stories/answers.js` and runs every problem's own answer through it (the answer must pass) and each `mistakes` value (it must fail and show its message). It also checks lesson ids and orders, that `built` flags and lesson files match, step types, acts, strands, widgets, practice links, quick-check indexes, dialogue speakers and wrong options, and balanced `\( \)` and `*term*` markers.
 3. **Browser walk-through** ✅ `node math/tools/walkthrough.cjs`. This needs `npm i --no-save playwright-core` and Chrome. It walks every built lesson from the timeline: it tries each mistake value, a hint, then the right answer, and answers the checks, turns and diagrams. It then checks for console and KaTeX errors, the saved done flag, resuming after a reload, the Practise link, the By strand view and a 390 px layout with no sideways scrolling.
 4. **Then Act I in order**, one Act per round, adding each Act's widgets as needed.
 

@@ -14,13 +14,16 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Where the map data is written (math/map-data.json)
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'map-data.json');
+// The natural-earth-vector repository's GeoJSON folder
 const BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
 const UNIT = 0.02; // degrees per stored integer step
 const TOLERANCE = 0.04; // Douglas–Peucker tolerance in degrees (about one pixel at the closest zoom)
 const MIN_RING_AREA = 0.02; // square degrees; smaller islands and lakes vanish below one pixel anyway
 const MAX_RIVER_RANK = 6; // Natural Earth scalerank: lower is more important
 
+// Fetch one Natural Earth layer as GeoJSON
 async function get(name) {
   const res = await fetch(BASE + name + '.geojson');
   if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
@@ -51,6 +54,7 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 
+// A ring's area in square degrees (shoelace formula), to drop tiny islands and lakes
 function area(ring) {
   let s = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += (ring[j][0] + ring[i][0]) * (ring[j][1] - ring[i][1]);
@@ -70,12 +74,14 @@ function encode(pts) {
   return out;
 }
 
+// A GeoJSON geometry → its polygons (each a list of rings)
 function polygonsOf(geom) {
   if (!geom) return [];
   if (geom.type === 'Polygon') return [geom.coordinates];
   if (geom.type === 'MultiPolygon') return geom.coordinates;
   return [];
 }
+// A GeoJSON geometry → its lines
 function linesOf(geom) {
   if (!geom) return [];
   if (geom.type === 'LineString') return [geom.coordinates];
@@ -83,6 +89,7 @@ function linesOf(geom) {
   return [];
 }
 
+// Every ring of a layer's polygons that's big enough to see, simplified and encoded
 function rings(features) {
   const out = [];
   for (const f of features) {
@@ -101,9 +108,12 @@ const [land, lakes, historic, rivers] = await Promise.all([
   get('ne_50m_land'), get('ne_50m_lakes'), get('ne_10m_lakes_historic'), get('ne_50m_rivers_lake_centerlines')
 ]);
 
+// The Aral Sea: swapped for its historic outline (see the top of this file)
 const isAral = (f) => /Aral/.test(f.properties.name || '');
+// Modern lakes without today's Aral Sea, plus the historic one
 const lakeFeatures = lakes.features.filter((f) => !isAral(f)).concat(historic.features.filter(isAral));
 
+// River name → its encoded lines, keeping only major rivers and no canals
 const riverMap = new Map();
 for (const f of rivers.features) {
   if ((f.properties.scalerank ?? 99) > MAX_RIVER_RANK) continue;
@@ -115,6 +125,7 @@ for (const f of rivers.features) {
   riverMap.get(name).push(...lines);
 }
 
+// The output: { source, unit, land, lakes, rivers }
 const data = {
   source: 'Natural Earth 1:50m land, lakes and rivers (public domain, naturalearthdata.com); historic Aral Sea outline from ne_10m_lakes_historic. Modern coastlines and rivers.',
   unit: UNIT,
@@ -122,7 +133,9 @@ const data = {
   lakes: rings(lakeFeatures),
   rivers: [...riverMap].map(([name, lines]) => ({ name, lines }))
 };
+// Written compact (no indentation): it's only read by pixelmap.js
 const json = JSON.stringify(data);
 writeFileSync(OUT, json);
+// Point count of a list of encoded rings, for the summary line
 const pts = (arr) => arr.reduce((n, r) => n + r.length / 2, 0);
 console.log(`✓ wrote ${OUT}: ${(json.length / 1024).toFixed(0)} KB · ${data.land.length} land rings (${pts(data.land)} pts) · ${data.lakes.length} lakes · ${data.rivers.length} rivers`);

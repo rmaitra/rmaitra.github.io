@@ -1,39 +1,71 @@
-// Validates math/stories.json. Run from the repo root:  node math/tools/check-stories.mjs
+// Validates the Stories lessons. Run from the repo root:  node math/tools/check-stories.mjs
 //
-// - every lesson has a unique id and order 1..N, a known act and known strands
-// - every built lesson (in `content`) has goals, sources and a role
-// - every problem's own answer passes the real checker from stories.js, and
+// - lessons/index.json: every lesson has a unique id and order 1..N, a known act and
+//   known strands; lessons marked "built" have a lessons/<id>.json and vice versa
+// - every lesson file has goals, sources and a role, and its "id" matches its name
+// - every step type is one the player knows (stories/blocks/index.js)
+// - every problem's own answer passes the real checker from stories/answers.js, and
 //   every `mistakes` value fails it (so the targeted feedback can actually show)
 // - quick-check answers are in range; dialogue speakers exist; each practice
 //   turn has 2 hand-written wrong options
-// - widgets exist in widgets.js; practice links point at real subjects/topics
+// - widgets exist in stories/widgets/; practice links point at real subjects/topics
 // - KaTeX \( \) delimiters and *term* markers are balanced in every string
 // - calculator problems have a `calc` line that the real calculator evaluates to the answer
-import { readFileSync } from 'node:fs';
+// - code/files.json (the Code tab's file list) matches the files on disk
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+// The app's own modules touch no DOM at load time, so they load in Node as they are
+import { checkAnswer, calcEval } from '../stories/answers.js';
+import { BLOCKS } from '../stories/blocks/index.js';
+import { WIDGETS } from '../stories/widgets/index.js';
+import { SUBJECTS } from '../practice/subjects.js';
+import { buildList, text as listText, OUT as CODE_LIST } from './build-code-index.mjs';
 
+// math/
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const data = JSON.parse(readFileSync(join(dir, 'stories.json'), 'utf8'));
+// math/lessons/
+const lessonDir = join(dir, 'lessons');
+// Read a JSON file from lessons/
+const readJson = (file) => JSON.parse(readFileSync(join(lessonDir, file), 'utf8'));
+// lessons/index.json, with each built lesson's file added as data.content[id]
+const data = readJson('index.json');
+// Every problem found; the script exits with code 1 if there are any
 const errors = [];
+// Record a problem with where it was found
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
 
-// Load the real checker from stories.js (it touches no DOM at load time)
-const sandbox = { window: {}, console };
-vm.runInNewContext(readFileSync(join(dir, 'stories.js'), 'utf8'), sandbox);
-const { checkAnswer, calcEval } = sandbox.window.Stories;
+// Lesson files: lessons/<id>.json for each built lesson
+data.content = {};
+// The lesson files present in lessons/ (all but index.json)
+const files = readdirSync(lessonDir).filter((f) => f.endsWith('.json') && f !== 'index.json');
+for (const f of files) {
+  const id = f.replace(/\.json$/, '');
+  try {
+    const c = readJson(f);
+    if (c.id !== id) err(`lessons/${f}`, `"id" is ${JSON.stringify(c.id)}, expected "${id}"`);
+    data.content[id] = c;
+  } catch (e) { err(`lessons/${f}`, `not valid JSON: ${e.message}`); }
+}
+for (const l of data.lessons) {
+  if (l.built && !data.content[l.id]) err(`lesson ${l.order} (${l.id})`, `marked built but lessons/${l.id}.json is missing`);
+  if (!l.built && data.content[l.id]) err(`lesson ${l.order} (${l.id})`, `lessons/${l.id}.json exists but the lesson isn't marked "built": true`);
+}
 
-// Kit part names from pixelart.js (also DOM-free at load time)
+// Kit part names from pixelart.js (a classic script shared with textbooks/; DOM-free at load time)
 const artBox = { window: {} };
 vm.runInNewContext(readFileSync(join(dir, 'pixelart.js'), 'utf8') + '\nwindow.PixelArt = PixelArt;', artBox);
+// Picture parts pixelart.js knows, for checking picture layers
 const kits = artBox.window.PixelArt.kits;
 
-const widgetSrc = readFileSync(join(dir, 'widgets.js'), 'utf8');
-const widgetNames = (widgetSrc.match(/return \{([^}]+)\};\s*\}\)\(\);\s*$/) || ['', ''])[1].split(',').map((s) => s.trim()).filter(Boolean);
-const appSrc = readFileSync(join(dir, 'app.js'), 'utf8');
+// Diagram names, from stories/widgets/index.js
+const widgetNames = Object.keys(WIDGETS);
+// Step type names, from stories/blocks/index.js
+const stepTypes = Object.keys(BLOCKS);
 
 // ---- lesson list ----
+// Known Act and strand ids, and the lesson ids and orders seen so far
 const acts = new Set(data.acts.map((a) => a.id));
 const strands = new Set(data.strands.map((s) => s.id));
 const ids = new Set();
@@ -49,6 +81,7 @@ for (const l of data.lessons) {
 }
 
 // ---- string checks ----
+// A string's \( \) and *term* markers must be balanced
 function checkString(where, s) {
   if (typeof s !== 'string') return;
   const open = (s.match(/\\\(/g) || []).length, close = (s.match(/\\\)/g) || []).length;
@@ -56,6 +89,7 @@ function checkString(where, s) {
   const outside = s.replace(/\\\(.*?\\\)/g, '');
   if ((outside.match(/\*/g) || []).length % 2) err(where, `unbalanced *term* markers in "${s.slice(0, 60)}…"`);
 }
+// Run checkString on every string inside a value
 function walkStrings(where, v) {
   if (typeof v === 'string') checkString(where, v);
   else if (Array.isArray(v)) v.forEach((x) => walkStrings(where, x));
@@ -63,6 +97,9 @@ function walkStrings(where, v) {
 }
 
 // ---- problems ----
+// One problem: its own answer must pass the real checker, every `mistakes` value
+// must fail with its message, it needs a worked solution, and a calculator problem's
+// `calc` line must evaluate to the answer.
 function checkProblem(where, p) {
   if (!p.id) err(where, 'problem without id');
   if (!Array.isArray(p.fields) || !p.fields.length) { err(where, 'problem without fields'); return; }
@@ -95,19 +132,21 @@ function checkProblem(where, p) {
 }
 
 // ---- built lessons ----
-const topicKnown = (name) => new RegExp(`topicOrder: \\[[^\\]]*'${name}'`).test(appSrc);
 for (const [id, c] of Object.entries(data.content || {})) {
-  const where = `content ${id}`;
+  const where = `lessons/${id}.json`;
   if (!ids.has(id)) err(where, 'no lesson with this id in the lesson list');
   for (const k of ['role', 'goals', 'sources', 'steps']) if (!c[k] || (Array.isArray(c[k]) && !c[k].length)) err(where, `missing ${k}`);
   walkStrings(where, c);
   for (const p of c.practiceLinks || []) {
-    if (!new RegExp(`\\b${p.subject}: \\{`).test(appSrc)) err(where, `practice link to unknown subject ${p.subject}`);
-    if (!topicKnown(p.topic)) err(where, `practice link to unknown topic ${p.topic}`);
+    const subject = SUBJECTS[p.subject];
+    if (!subject) { err(where, `practice link to unknown subject ${p.subject}`); continue; }
+    if (!subject.topicOrder.includes(p.topic)) err(where, `practice link to unknown topic ${p.topic}`);
+    else if (!(p.type >= 0 && p.type < subject.generators[p.topic].length)) err(where, `practice link to unknown problem type ${p.type} in ${p.topic}`);
   }
   const problemIds = new Set();
   c.steps.forEach((s, i) => {
     const at = `${where} step ${i + 1} (${s.type})`;
+    if (!stepTypes.includes(s.type)) err(at, `unknown step type "${s.type}" (known: ${stepTypes.join(', ')})`);
     const problems = s.type === 'problem' ? [s] : s.type === 'application' && s.problem ? [s.problem] : [];
     for (const p of problems) {
       if (problemIds.has(p.id)) err(at, `duplicate problem id ${p.id}`);
@@ -150,10 +189,17 @@ for (const [id, c] of Object.entries(data.content || {})) {
   });
 }
 
+// ---- the Code tab's file list ----
+// The Code tab's file list as saved, compared with a fresh one
+let codeList = '';
+try { codeList = readFileSync(CODE_LIST, 'utf8'); } catch (e) { /* missing */ }
+if (codeList !== listText(buildList())) err('code/files.json', 'out of date (a file was added, moved or deleted): run node math/tools/build-code-index.mjs');
+
+// How many lessons are built, for the summary line
 const built = Object.keys(data.content || {}).length;
 if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));
   console.error(`\n${errors.length} problem(s) found.`);
   process.exit(1);
 }
-console.log(`✓ stories.json OK: ${data.lessons.length} lessons listed, ${built} built.`);
+console.log(`✓ lessons OK: ${data.lessons.length} lessons listed, ${built} built.`);

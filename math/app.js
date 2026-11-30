@@ -1,86 +1,50 @@
-// ============ Data (fetched at startup) ============
-var DATA = null;
+// ============ Kosmos: entry point ============
+// index.html loads this module. It owns the tab row and decides which pane shows:
+//   Stories    → stories/stories.js draws the timeline and the lesson player
+//   a subject  → this file draws Learn (concepts, worked examples) and Practice
+//                (generated problems from practice/, checked and scored here)
+//   Code       → code/viewer.js, the source browser
+// KaTeX, Highcharts and the shared pixel-art/narration scripts are globals loaded
+// before it.
+//
+// Start-up: init() fetches each subject's Learn JSON, draws every view once, then
+// hands the Stories pane to Stories.init(). Clicks on tabs call selectStories(),
+// selectSubject() or selectCode(), which set state.view and call applyView().
+import { SUBJECTS, SUBJECT_ORDER } from './practice/subjects.js';
+import * as Stories from './stories/stories.js';
+import * as CodeView from './code/viewer.js';
 
-// ============ Subjects (each with its own topics, generators, and JSON data file) ============
-var SUBJECTS = {
-  algebra: {
-    label: 'Algebra',
-    title: 'Algebra practice',
-    dataKey: 'advancedAlgebra',
-    dataFile: 'advanced_algebra.json',
-    topicOrder: ['complexNumbers', 'polynomialOperations', 'rationalExpressions', 'exponentialLogarithmic', 'conicSections', 'matrixAlgebra', 'systemsOfEquations'],
-    typeMeta: {
-      complexNumbers: [
-        { label: 'Add Complex Numbers' }, { label: 'Multiply Complex Numbers' }, { label: 'Divide Complex Numbers' }
-      ],
-      polynomialOperations: [
-        { label: 'Polynomial Long Division' }, { label: 'Factor Sum/Difference of Cubes' },
-        { label: 'Factor Trinomials' }, { label: 'Remainder & Factor Theorems' }
-      ],
-      rationalExpressions: [
-        { label: 'Simplify Rational Expressions' }, { label: 'Add Rational Expressions' }, { label: 'Solve Rational Equations' }
-      ],
-      exponentialLogarithmic: [
-        { label: 'Solve Exponential Equations' }, { label: 'Solve Logarithmic Equations' },
-        { label: 'Logarithm Properties' }, { label: 'Logarithmic Equations' }
-      ],
-      conicSections: [
-        { label: 'Circle: Standard Form' }, { label: 'Ellipse Properties' }, { label: 'Parabola Properties' }, { label: 'Hyperbola Properties' }
-      ],
-      matrixAlgebra: [
-        { label: 'Matrix Multiplication' }, { label: 'Determinants' }, { label: 'Matrix Inverse' }
-      ],
-      systemsOfEquations: [
-        { label: '3×3 Linear Systems' }, { label: 'Nonlinear Systems' }
-      ]
-    },
-    generators: TOPIC_GENERATORS
-  },
-  arithmetic: {
-    label: 'Arithmetic',
-    title: 'Arithmetic practice',
-    dataKey: 'arithmetic',
-    dataFile: 'arithmetic.json',
-    topicOrder: ['orderOfOperations', 'fractions', 'decimals', 'percentages', 'ratiosProportions', 'integers', 'exponentsRoots'],
-    typeMeta: {
-      orderOfOperations: [
-        { label: 'Evaluate an Expression' }, { label: 'Evaluate with Exponents' }
-      ],
-      fractions: [
-        { label: 'Add or Subtract Fractions' }, { label: 'Multiply or Divide Fractions' }
-      ],
-      decimals: [
-        { label: 'Add or Subtract Decimals' }, { label: 'Multiply or Divide Decimals' }
-      ],
-      percentages: [
-        { label: 'Percent of a Number' }, { label: 'Percent Change' }
-      ],
-      ratiosProportions: [
-        { label: 'Simplify a Ratio' }, { label: 'Solve a Proportion' }
-      ],
-      integers: [
-        { label: 'Add or Subtract Integers' }, { label: 'Multiply or Divide Integers' }
-      ],
-      exponentsRoots: [
-        { label: 'Evaluate a Power' }, { label: 'Square or Cube Root' }
-      ]
-    },
-    generators: ARITHMETIC_GENERATORS
-  }
-};
-var SUBJECT_ORDER = ['algebra', 'arithmetic'];
+// ============ Data (fetched at startup) ============
+// Learn content for every subject, as DATA[subject][topic] = { title, description, concepts }.
+// Filled by init() from the JSON files named in practice/subjects.js.
+let DATA = null;
 
 // ============ Scratchpad quick-insert toolbar ============
-var SCRATCH_VARS = ['x', 'y', 'z', 'i'];
-var SCRATCH_SYMBOLS = ['+', '−', '×', '÷', '(', ')', '^', '√', 'π', '²', '³', '='];
+// Buttons above the Practice scratchpad that type a variable or symbol at the cursor
+const SCRATCH_VARS = ['x', 'y', 'z', 'i'];
+// …and the symbols, in the order they appear
+const SCRATCH_SYMBOLS = ['+', '−', '×', '÷', '(', ')', '^', '√', 'π', '²', '³', '='];
 
 // ============ State ============
-// view: 'stories' shows the Stories tab (stories.js); 'subject' shows a subject's Learn/Practice
+// view: 'stories' (the Stories tab), 'subject' (a subject's Learn/Practice) or 'code'
+// (the Code tab). The view is remembered between visits; a #code… address always
+// opens the Code tab.
 const VIEW_KEY = 'mathStudio.view';
+const CODE_HASH_KEY = 'mathStudio.codeHash'; // the last file viewed in the Code tab
+// Which tab to open on arrival: a #code… address wins, then the view remembered
+// from last time, else Stories.
 function loadView() {
-  try { return localStorage.getItem(VIEW_KEY) === 'subject' ? 'subject' : 'stories'; } catch (e) { return 'stories'; }
+  if (location.hash.startsWith('#code')) return 'code';
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return v === 'subject' || v === 'code' ? v : 'stories';
+  } catch (e) { return 'stories'; }
 }
-var state = {
+
+// Everything the subject views need to redraw themselves: which subject, topic,
+// Learn/Practice mode and problem type are showing, the current generated problem,
+// whether it has been scored yet, and its Highcharts chart (if any)
+const state = {
   view: loadView(),
   subject: SUBJECT_ORDER[0],
   topic: SUBJECTS[SUBJECT_ORDER[0]].topicOrder[0],
@@ -93,13 +57,19 @@ var state = {
 };
 
 // ============ Scoring (localStorage) ============
+// Practice scores are saved under this key as { topicKey: { correct, attempted } }.
+// The name predates the Kosmos rename and is kept so existing scores survive.
 const SCORE_KEY = 'algebraStudioScores_v1';
+// The saved scores ({} if there are none or storage can't be read)
 function loadScores() {
   try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) { return {}; }
 }
+// Write the scores back (silently skipped if storage is unavailable)
 function saveScores(s) {
   try { localStorage.setItem(SCORE_KEY, JSON.stringify(s)); } catch (e) { /* ignore */ }
 }
+// Count one checked answer for a topic and refresh the header. checkAnswer() calls
+// this once per problem, so retrying after a wrong answer doesn't change the score.
 function recordAttempt(topicKey, correct) {
   const scores = loadScores();
   if (!scores[topicKey]) scores[topicKey] = { correct: 0, attempted: 0 };
@@ -108,12 +78,14 @@ function recordAttempt(topicKey, correct) {
   saveScores(scores);
   renderScoreboard();
 }
+// The "N/M correct" total in the header, summed over every topic
 function renderScoreboard() {
   const scores = loadScores();
   let correct = 0, attempted = 0;
   for (const k in scores) { correct += scores[k].correct; attempted += scores[k].attempted; }
   document.getElementById('scoreText').textContent = `${correct}/${attempted} correct`;
 }
+// The header's reset link: wipe all practice scores, after a confirm()
 function resetScores() {
   if (confirm('Reset all practice scores? This cannot be undone.')) {
     localStorage.removeItem(SCORE_KEY);
@@ -122,10 +94,14 @@ function resetScores() {
 }
 
 // ============ Rendering ============
+// Escape text for innerHTML. The Learn and Practice views build HTML strings, so
+// every piece of content passes through this first.
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Typeset every \( … \) inside an element with KaTeX's auto-render (a global).
+// Does nothing if KaTeX didn't load: the raw text is still readable.
 function renderMath(container) {
   if (typeof renderMathInElement !== 'function') return;
   try {
@@ -136,6 +112,8 @@ function renderMath(container) {
   } catch (e) { /* fail quietly, plain text is still readable */ }
 }
 
+// A generator's chart series → Highcharts options: lines without markers, scatter
+// points with markers, and coordinate labels when there are only a few points.
 function seriesForHighcharts(s) {
   const out = Object.assign({}, s);
   out.connectNulls = false;
@@ -146,10 +124,14 @@ function seriesForHighcharts(s) {
   return out;
 }
 
+// A dashed guide line (an asymptote, a directrix) in Highcharts form
 function plotLineConfig(pl, color) {
   return { value: pl.value, color: color, dashStyle: 'Dash', width: 1, zIndex: 3, label: { text: pl.label || '', style: { color: color, fontSize: '10px' } } };
 }
 
+// Draw the current problem's chart, if it has one, into #chartContainer. Only the
+// question's series are shown; the answer's (revealSeries and the reveal plot lines)
+// wait for revealChartAnswer().
 function renderProblemChart(p) {
   state.chartInstance = null;
   state.chartRevealed = false;
@@ -178,6 +160,7 @@ function renderProblemChart(p) {
   });
 }
 
+// Add the answer's series and plot lines to the chart, once, when the solution shows
 function revealChartAnswer(p) {
   if (!p.chart || !state.chartInstance || state.chartRevealed) return;
   state.chartRevealed = true;
@@ -189,6 +172,7 @@ function revealChartAnswer(p) {
   state.chartInstance.redraw();
 }
 
+// The tab row: Stories, one tab per subject, then Code. Also names the browser tab.
 function renderSubjectTabs() {
   const nav = document.getElementById('subjectTabs');
   nav.innerHTML = '';
@@ -204,22 +188,63 @@ function renderSubjectTabs() {
     btn.onclick = () => selectSubject(key);
     nav.appendChild(btn);
   });
+  const code = document.createElement('button');
+  code.className = 'subject-btn code-tab' + (state.view === 'code' ? ' active' : '');
+  code.textContent = 'Code';
+  code.title = 'Browse the source code of Kosmos';
+  code.onclick = selectCode;
+  nav.appendChild(code);
   // The header always reads "Kosmos · A Mathematical Voyage"; the browser tab names the view
-  document.title = state.view === 'stories' ? 'Kosmos: A Mathematical Voyage' : `${SUBJECTS[state.subject].title} · Kosmos`;
+  document.title = state.view === 'stories' ? 'Kosmos: A Mathematical Voyage'
+    : state.view === 'code' ? 'Code · Kosmos' : `${SUBJECTS[state.subject].title} · Kosmos`;
 }
 
-// Shows either the Stories pane or the subject (Learn/Practice) view
+// Shows the pane for state.view and hides the others. Opening the Code tab starts
+// the viewer and shows the address in the hash (the last file viewed, or the
+// overview); leaving it clears the hash.
 function applyView() {
-  const stories = state.view === 'stories';
-  document.getElementById('topicNav').hidden = stories;
-  document.getElementById('subjectView').hidden = stories;
-  document.getElementById('storiesPane').hidden = !stories;
-  document.getElementById('scoreboard').hidden = stories;
-  if (!stories && typeof Narration !== 'undefined') Narration.stop();
-  try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* ignore */ }
+  const view = state.view;
+  document.getElementById('topicNav').hidden = view !== 'subject';
+  document.getElementById('subjectView').hidden = view !== 'subject';
+  document.getElementById('storiesPane').hidden = view !== 'stories';
+  document.getElementById('scoreboard').hidden = view !== 'subject';
+  document.querySelector('main').hidden = view === 'code';
+  document.getElementById('codePane').hidden = view !== 'code';
+  if (view !== 'stories' && typeof Narration !== 'undefined') Narration.stop();
+  try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* ignore */ }
   renderSubjectTabs();
+  if (view === 'code') {
+    CodeView.init(document.getElementById('codePane'));
+    if (location.hash.startsWith('#code')) CodeView.route(location.hash);
+    else {
+      let last = null;
+      try { last = localStorage.getItem(CODE_HASH_KEY); } catch (e) { /* ignore */ }
+      location.hash = last || '#code'; // onHashChange routes it
+    }
+  } else if (location.hash.startsWith('#code')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
 }
 
+// The Code tab's address changed (a click inside it, Back/Forward, or a pasted link)
+function onHashChange() {
+  if (!location.hash.startsWith('#code')) {
+    if (state.view === 'code') { state.view = 'stories'; applyView(); }
+    return;
+  }
+  try { localStorage.setItem(CODE_HASH_KEY, location.hash); } catch (e) { /* ignore */ }
+  if (state.view !== 'code') { state.view = 'code'; applyView(); }
+  else CodeView.route(location.hash);
+}
+
+// Tab click: open the Code tab, or return to its overview if it's already open
+function selectCode() {
+  if (state.view === 'code') { location.hash = '#code'; return; }
+  state.view = 'code';
+  applyView();
+}
+
+// Tab click: back to the Stories pane (it keeps its own place: timeline or lesson)
 function selectStories() {
   if (state.view === 'stories') return;
   state.view = 'stories';
@@ -237,8 +262,10 @@ function openPractice(subject, topic, typeIndex) {
   window.scrollTo(0, 0);
 }
 
+// Tab click: show a subject, starting at its first topic. Redraws the topic row,
+// header, Learn pane and Practice shell for the new subject.
 function selectSubject(key) {
-  if (state.view === 'stories') {
+  if (state.view !== 'subject') {
     state.view = 'subject';
     applyView();
   }
@@ -253,6 +280,7 @@ function selectSubject(key) {
   renderPracticeShell();
 }
 
+// The row of topic buttons for the current subject
 function renderTopicNav() {
   const nav = document.getElementById('topicNav');
   nav.innerHTML = '';
@@ -265,6 +293,8 @@ function renderTopicNav() {
   });
 }
 
+// Topic click: show that topic's Learn content and a new Practice problem of its
+// first type
 function selectTopic(key) {
   state.topic = key;
   state.typeIndex = 0;
@@ -274,6 +304,7 @@ function selectTopic(key) {
   renderPracticeShell();
 }
 
+// The topic's title and one-line description, above the Learn/Practice switch
 function renderTopicHeader() {
   const topic = DATA[state.subject][state.topic];
   document.getElementById('topicHeader').innerHTML = `
@@ -282,6 +313,7 @@ function renderTopicHeader() {
   `;
 }
 
+// Switch between the Learn and Practice panes: mode is 'learn' or 'practice'
 function setMode(mode) {
   state.mode = mode;
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
@@ -289,6 +321,8 @@ function setMode(mode) {
   document.getElementById('practicePane').hidden = mode !== 'practice';
 }
 
+// The Learn pane: each concept with its explanation and worked examples (the steps
+// fold away in a <details>)
 function renderLearn() {
   const topic = DATA[state.subject][state.topic];
   const pane = document.getElementById('learnPane');
@@ -313,6 +347,8 @@ function renderLearn() {
   renderMath(pane);
 }
 
+// The Practice pane: one button per problem type in this topic, then a problem of
+// the selected type
 function renderPracticeShell() {
   const pane = document.getElementById('practicePane');
   const types = SUBJECTS[state.subject].typeMeta[state.topic];
@@ -334,6 +370,8 @@ function renderPracticeShell() {
   loadProblem();
 }
 
+// Make a new problem of the selected type with its generator (practice/algebra.js
+// or practice/arithmetic.js) and draw it. Each new problem can be scored once.
 function loadProblem() {
   const gen = SUBJECTS[state.subject].generators[state.topic][state.typeIndex];
   state.problem = gen();
@@ -341,6 +379,8 @@ function loadProblem() {
   renderProblem();
 }
 
+// Draw the current problem: its prompt and chart, the scratchpad with its symbol
+// toolbar, the answer fields, and the Check / Show Solution / New Problem buttons.
 function renderProblem() {
   const p = state.problem;
   const area = document.getElementById('problemArea');
@@ -390,6 +430,7 @@ function renderProblem() {
   renderProblemChart(p);
 }
 
+// Type `text` into a textarea at the cursor (used by the scratchpad toolbar)
 function insertAtCursor(textarea, text) {
   const start = textarea.selectionStart ?? textarea.value.length;
   const end = textarea.selectionEnd ?? textarea.value.length;
@@ -399,6 +440,7 @@ function insertAtCursor(textarea, text) {
   textarea.setSelectionRange(newPos, newPos);
 }
 
+// The answer fields' current text, as { fieldId: text }
 function collectValues() {
   const values = {};
   document.querySelectorAll('.answer-fields input').forEach(inp => {
@@ -407,6 +449,8 @@ function collectValues() {
   return values;
 }
 
+// Check button (or Enter in a field): run the problem's own check(values), show
+// the verdict, score only the first attempt, and show the worked solution when right.
 function checkAnswer() {
   const p = state.problem;
   const values = collectValues();
@@ -423,6 +467,7 @@ function checkAnswer() {
   if (result.ok) showSolution();
 }
 
+// Show the worked steps and the final answer, and reveal the answer on the chart
 function showSolution() {
   const p = state.problem;
   const box = document.getElementById('solutionBox');
@@ -434,6 +479,9 @@ function showSolution() {
 }
 
 // ============ Init ============
+// Start-up, on DOMContentLoaded: give Highcharts the dark theme, fetch each subject's
+// Learn JSON, draw every view, start the Stories tab, and connect the mode buttons,
+// the reset link and the Code tab's hash routing.
 async function init() {
   if (typeof Highcharts !== 'undefined') {
     Highcharts.setOptions({
@@ -469,11 +517,12 @@ async function init() {
   renderPracticeShell();
   renderScoreboard();
   applyView();
-  if (window.Stories) Stories.init(document.getElementById('storiesPane'), { openPractice });
+  Stories.init(document.getElementById('storiesPane'), { openPractice });
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.onclick = () => setMode(btn.dataset.mode);
   });
   document.getElementById('resetScoreLink').onclick = (e) => { e.preventDefault(); resetScores(); };
+  window.addEventListener('hashchange', onHashChange);
 }
 
 document.addEventListener('DOMContentLoaded', init);

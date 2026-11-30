@@ -16,6 +16,7 @@
 var PixelMap = (function () {
   const PX = 4; // screen pixels per map pixel
   const ASPECT = 0.55; // height / width
+  // Map palette as [r, g, b]
   const COLORS = {
     deep: [7, 18, 29], shallow: [13, 34, 51], coast: [92, 77, 42],
     land: [43, 38, 24], landAlt: [38, 34, 21], fertile: [31, 51, 32], fertileAlt: [27, 45, 28],
@@ -34,12 +35,15 @@ var PixelMap = (function () {
     '..#o#..',
     '...#...'
   ];
+  // A secondary place marker
   const DOT = ['.#.', '#w#', '.#.'];
 
   // map-data.json sits next to this script, so pages in other folders (textbooks/) can load it too
   const DATA_URL = typeof document !== 'undefined' && document.currentScript && document.currentScript.src
     ? new URL('map-data.json', document.currentScript.src).href : 'map-data.json';
+  // map-data.json is loaded once, the first time any map is drawn
   let dataPromise = null;
+  // Fetch and decode map-data.json (only once)
   function loadData() {
     if (!dataPromise) {
       dataPromise = fetch(DATA_URL).then((r) => {
@@ -62,6 +66,7 @@ var PixelMap = (function () {
     }
     return { pts, minX, minY, maxX, maxY };
   }
+  // The whole file → { land, lakes, rivers } as decoded rings and lines
   function decode(d) {
     return {
       land: d.land.map((r) => decodeLine(r, d.unit)),
@@ -83,6 +88,7 @@ var PixelMap = (function () {
       latMin: view.center[1] - (H / 2) / k, latMax: view.center[1] + (H / 2) / k
     };
   }
+  // Whether a ring's bounding box overlaps the view (if not, it's skipped)
   const visible = (r, p) => !(r.maxX < p.lonMin || r.minX > p.lonMax || r.maxY < p.latMin || r.minY > p.latMax);
 
   // Fill rings into a coverage mask (1 = inside) using the canvas, then threshold
@@ -118,8 +124,11 @@ var PixelMap = (function () {
       if (e2 <= dx) { err += dx; y0 += sy; }
     }
   }
+  // Repeatable noise from pixel coordinates, for the land texture
   const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
+  // Draw one frame of the map into ctx: land, lakes and rivers as classified pixels,
+  // then routes, place dots, labels and the bobbing pin. Returns the projection used.
   function paint(ctx, scratch, data, view, W, H, overlays, t) {
     const p = projection(view, W, H);
     const land = mask(scratch, data.land, p, W, H);
@@ -191,6 +200,8 @@ var PixelMap = (function () {
     return p;
   }
 
+  // Public: put a map into el: a canvas, the caption and a "see it today" link. A live
+  // render with `from` zooms in from the wide view. The scene step type calls this.
   function render(el, opts, env) {
     const live = env && env.live;
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,5 +1,14 @@
+// ============ Arithmetic practice: problem generators ============
+// One function per problem type; ARITHMETIC_GENERATORS at the bottom lists them by
+// topic for practice/subjects.js. Each returns a problem in the same shape as the
+// Algebra generators (see the top of algebra.js): prompt, fields, check(values),
+// worked steps and final answer. Helpers come from core.js.
+import { rnd, rndNonZero, choice, gcd, round2, near, reduceFraction, checkReducedFraction, divisorsOf } from './core.js';
+
 
 // ============ Order of Operations ============
+// One of four expression templates with brackets, × and + or -: returns the
+// prompt, its value and the order-of-operations steps
 function tmplExprBasic() {
   const kind = rnd(1, 4);
   let a, b, c, d, value, promptExpr, steps;
@@ -43,6 +52,7 @@ function tmplExprBasic() {
   return { promptExpr, value, steps };
 }
 
+// Evaluate an expression using the order of operations
 function genEvaluateExpression() {
   const t = tmplExprBasic();
   return {
@@ -61,6 +71,7 @@ function genEvaluateExpression() {
   };
 }
 
+// Like tmplExprBasic, with a power in the expression
 function tmplExprExponent() {
   const kind = rnd(1, 4);
   let promptExpr, value, steps;
@@ -110,6 +121,7 @@ function tmplExprExponent() {
   return { promptExpr, value, steps };
 }
 
+// Evaluate an expression with a power in it
 function genEvaluateWithExponents() {
   const t = tmplExprExponent();
   return {
@@ -129,6 +141,8 @@ function genEvaluateWithExponents() {
 }
 
 // ============ Fractions ============
+// Add or subtract two fractions; the answer must be in lowest terms
+// (checkReducedFraction explains when it's right but not reduced)
 function genAddSubFractions() {
   const b = rnd(2, 10);
   let d = rnd(2, 10);
@@ -160,6 +174,7 @@ function genAddSubFractions() {
   };
 }
 
+// Multiply or divide two fractions, answer in lowest terms
 function genMultiplyDivideFractions() {
   const a = rnd(1, 9), b = rnd(2, 10);
   const c = rnd(1, 9), d = rnd(2, 10);
@@ -192,6 +207,7 @@ function genMultiplyDivideFractions() {
 }
 
 // ============ Decimals ============
+// Add or subtract two decimals
 function genAddSubDecimals() {
   const a = round2(rnd(0, 2000) / 100);
   const b = round2(rnd(0, 2000) / 100);
@@ -217,6 +233,7 @@ function genAddSubDecimals() {
   };
 }
 
+// Multiply or divide two decimals
 function genMultiplyDivideDecimals() {
   const isMul = choice([true, false]);
   if (isMul) {
@@ -266,6 +283,7 @@ function genMultiplyDivideDecimals() {
 }
 
 // ============ Percentages ============
+// Find p% of a number
 function genPercentOf() {
   const pct = rnd(1, 19) * 5;
   const base = rnd(2, 40) * 5;
@@ -289,6 +307,7 @@ function genPercentOf() {
   };
 }
 
+// Percent change from one value to another (negative for a decrease)
 function genPercentChange() {
   const oldV = rnd(4, 40) * 5;
   const pctChange = choice([10, 20, 25, 50, -10, -20, -25, -50]);
@@ -315,6 +334,7 @@ function genPercentChange() {
 }
 
 // ============ Ratios & Proportions ============
+// Simplify a ratio a:b to lowest terms
 function genSimplifyRatio() {
   const g = rnd(2, 9);
   let m = rnd(1, 10), n = rnd(1, 10);
@@ -339,6 +359,7 @@ function genSimplifyRatio() {
   };
 }
 
+// Solve a/b = x/c for x
 function genSolveProportion() {
   const a = rnd(1, 12), b = rnd(2, 9), k = rnd(2, 8);
   const d = b * k, x = a * k;
@@ -363,6 +384,7 @@ function genSolveProportion() {
 }
 
 // ============ Integers ============
+// Add or subtract signed integers
 function genAddSubIntegers() {
   const a = rndNonZero(-20, 20);
   const b = rndNonZero(-20, 20);
@@ -393,6 +415,7 @@ function genAddSubIntegers() {
   };
 }
 
+// Multiply or divide signed integers
 function genMultiplyDivideIntegers() {
   const isMul = choice([true, false]);
   if (isMul) {
@@ -444,6 +467,7 @@ function genMultiplyDivideIntegers() {
 }
 
 // ============ Exponents & Roots ============
+// Evaluate a power, including negative bases
 function genEvaluatePower() {
   const base = rndNonZero(-9, 9);
   const exp = rnd(2, 4);
@@ -467,6 +491,7 @@ function genEvaluatePower() {
   };
 }
 
+// A square root of a perfect square or a cube root of a perfect cube
 function genSquareCubeRoot() {
   const isSquare = choice([true, false]);
   if (isSquare) {
@@ -512,7 +537,9 @@ function genSquareCubeRoot() {
   }
 }
 
-const ARITHMETIC_GENERATORS = {
+// The Arithmetic generators by topic, in the same order as typeMeta in
+// practice/subjects.js
+export const ARITHMETIC_GENERATORS = {
   orderOfOperations: [genEvaluateExpression, genEvaluateWithExponents],
   fractions: [genAddSubFractions, genMultiplyDivideFractions],
   decimals: [genAddSubDecimals, genMultiplyDivideDecimals],

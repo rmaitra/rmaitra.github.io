@@ -1,16 +1,30 @@
-// ============ Core helpers ============
-function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function rndNonZero(min, max) { let v; do { v = rnd(min, max); } while (v === 0); return v; }
-function choice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
-function round2(n) { return Math.round(n * 100) / 100; }
+// ============ Practice: shared helpers ============
+// Used by the generators in algebra.js and arithmetic.js:
+// - random numbers (rnd, rndNonZero, choice) and number theory (gcd, divisorsOf)
+// - formatting for prompts (fmtQuad, fmtComplex, fmtPoly, fmtMatrix, …)
+// - answer checkers: numbers (near), point lists, fractions in lowest terms, and
+//   typed expressions in x (checkExpressionEquiv, which compares values at sample
+//   points rather than parsing algebra)
+// - chart helpers that sample curves into Highcharts points (sampleFn, circlePoints, …)
 
-function fmtBinom(varStr, k) {
+// A random integer from min to max, both included
+export function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+// The same, but never 0 (for coefficients)
+export function rndNonZero(min, max) { let v; do { v = rnd(min, max); } while (v === 0); return v; }
+// A random element of an array
+export function choice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+// Greatest common divisor of two integers (at least 1)
+export function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+// Round to 2 decimal places
+export function round2(n) { return Math.round(n * 100) / 100; }
+
+// (x + k) or (x - k), for display
+export function fmtBinom(varStr, k) {
   return k >= 0 ? `(${varStr} + ${k})` : `(${varStr} - ${Math.abs(k)})`;
 }
 
 // a x^2 + b x + c  (a assumed 1 unless passed)
-function fmtQuad(a, b, c) {
+export function fmtQuad(a, b, c) {
   let s = '';
   if (a === 1) s += 'x²';
   else if (a === -1) s += '-x²';
@@ -21,13 +35,14 @@ function fmtQuad(a, b, c) {
 }
 
 // linear a*x + b  (a assumed 1 unless passed), returns just "x + b" style, omitting b if 0
-function fmtLinear(b, coefX = 1) {
+export function fmtLinear(b, coefX = 1) {
   let s = coefX === 1 ? 'x' : coefX === -1 ? '-x' : `${coefX}x`;
   if (b !== 0) s += (b > 0 ? ' + ' : ' - ') + Math.abs(b);
   return s;
 }
 
-function fmtComplex(re, im) {
+// a + bi for display: rounded, zero parts dropped, 1i written as i
+export function fmtComplex(re, im) {
   re = round2(re); im = round2(im);
   if (im === 0) return `${re}`;
   const imPart = Math.abs(im) === 1 ? 'i' : `${Math.abs(im)}i`;
@@ -35,12 +50,16 @@ function fmtComplex(re, im) {
   return `${re} ${im < 0 ? '-' : '+'} ${imPart}`;
 }
 
-function fmtComplexTerm(re, im) {
+// fmtComplex in brackets, for use inside a larger expression
+export function fmtComplexTerm(re, im) {
   return `(${fmtComplex(re, im)})`;
 }
 
 // ---------- safe expression evaluator (variable x only) ----------
-function sanitizeExpr(raw) {
+// A learner's typed expression in x → a JavaScript expression, or null if it has
+// anything other than digits, x, + - * / ^ ( ) . and the symbols × ÷ − ² ³.
+// Adds the multiplication implied by 2x, 3(x+1) and (x+1)(x-2).
+export function sanitizeExpr(raw) {
   if (typeof raw !== 'string') return null;
   let s = raw;
   s = s.replace(/[×]/g, '*').replace(/[÷]/g, '/').replace(/[−–]/g, '-');
@@ -59,7 +78,9 @@ function sanitizeExpr(raw) {
   return s;
 }
 
-function evalExprAt(raw, xVal) {
+// Evaluate a typed expression at x (NaN if it isn't valid). Only text that passed
+// sanitizeExpr's whitelist ever reaches new Function.
+export function evalExprAt(raw, xVal) {
   const s = sanitizeExpr(raw);
   if (s === null) return NaN;
   try {
@@ -69,9 +90,14 @@ function evalExprAt(raw, xVal) {
   } catch (e) { return NaN; }
 }
 
-const DEFAULT_SAMPLES = [0.37, 1.53, -2.21, 2.91, -0.63, 1.09, -1.77, 3.14];
+// The x values at which two expressions are compared
+export const DEFAULT_SAMPLES = [0.37, 1.53, -2.21, 2.91, -0.63, 1.09, -1.77, 3.14];
 
-function checkExpressionEquiv(userExpr, referenceFn, excludeXs = []) {
+// Is the learner's expression the same function as referenceFn? Compares them at
+// the sample x values, skipping excludeXs (like a rational expression's holes), and
+// needs at least 3 usable samples. Returns { ok, reason: 'match' | 'mismatch' |
+// 'unparseable' }. Used for answers like "factor" or "simplify".
+export function checkExpressionEquiv(userExpr, referenceFn, excludeXs = []) {
   let validCount = 0, matchCount = 0;
   for (const x of DEFAULT_SAMPLES) {
     if (excludeXs.some(e => Math.abs(e - x) < 1e-6)) continue;
@@ -88,7 +114,8 @@ function checkExpressionEquiv(userExpr, referenceFn, excludeXs = []) {
 }
 
 // ---------- point list parsing (for conics / nonlinear systems) ----------
-function parsePoints(str) {
+// "1,2; -3,4" (brackets optional) → [{ x, y }]; unreadable pairs are dropped
+export function parsePoints(str) {
   if (!str) return [];
   return str.split(/[;\n]+/).map(s => s.trim()).filter(Boolean).map(s => {
     const parts = s.replace(/[()]/g, '').split(',').map(p => parseFloat(p.trim()));
@@ -97,7 +124,8 @@ function parsePoints(str) {
   }).filter(Boolean);
 }
 
-function pointSetsMatch(a, b, tol = 0.05) {
+// Do two point lists hold the same points in any order, each within tol?
+export function pointSetsMatch(a, b, tol = 0.05) {
   if (a.length !== b.length || a.length === 0) return false;
   const used = new Array(b.length).fill(false);
   for (const pa of a) {
@@ -112,24 +140,26 @@ function pointSetsMatch(a, b, tol = 0.05) {
   return true;
 }
 
-function parseDirectrix(str) {
+// "x = -2" or "y=3" → { axis, value }, or null
+export function parseDirectrix(str) {
   if (!str) return null;
   const m = str.replace(/\s+/g, '').match(/^([xy])=(-?\d+(\.\d+)?)$/i);
   if (!m) return null;
   return { axis: m[1].toLowerCase(), value: parseFloat(m[2]) };
 }
 
-function near(a, b, tol = 0.01) { return Math.abs(a - b) < tol; }
+// Whether a and b are within tol of each other (default 0.01)
+export function near(a, b, tol = 0.01) { return Math.abs(a - b) < tol; }
 
 // reduce num/den to lowest terms, denominator normalized positive
-function reduceFraction(num, den) {
+export function reduceFraction(num, den) {
   if (den < 0) { num = -num; den = -den; }
   const g = gcd(num, den);
   return { num: num / g, den: den / g };
 }
 
 // verify a user-entered num/den fraction equals correctNum/correctDen and is fully reduced
-function checkReducedFraction(userNumStr, userDenStr, correctNum, correctDen) {
+export function checkReducedFraction(userNumStr, userDenStr, correctNum, correctDen) {
   const un = parseFloat(userNumStr), ud = parseFloat(userDenStr);
   if (isNaN(un) || isNaN(ud) || ud === 0 || !Number.isInteger(un) || !Number.isInteger(ud)) {
     return { ok: false, reason: 'invalid' };
@@ -140,7 +170,7 @@ function checkReducedFraction(userNumStr, userDenStr, correctNum, correctDen) {
 }
 
 // generic polynomial formatter (raw LaTeX, unwrapped). terms: [{coef, pow}], pow 0 = constant
-function fmtPoly(terms) {
+export function fmtPoly(terms) {
   let s = '';
   for (const { coef, pow } of terms) {
     if (coef === 0) continue;
@@ -155,24 +185,27 @@ function fmtPoly(terms) {
 }
 
 // raw LaTeX bmatrix (unwrapped). rows: 2D array of numbers/strings
-function fmtMatrix(rows) {
+export function fmtMatrix(rows) {
   const body = rows.map(r => r.join(' & ')).join(' \\\\ ');
   return `\\begin{bmatrix} ${body} \\end{bmatrix}`;
 }
 
-function divisorsOf(n) {
+// The positive divisors of n, in increasing order
+export function divisorsOf(n) {
   const ds = [];
   for (let i = 1; i <= n; i++) if (n % i === 0) ds.push(i);
   return ds;
 }
 
-function det3(m) {
+// Determinant of a 3×3 matrix (cofactor expansion along the first row)
+export function det3(m) {
   return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
     - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
     + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
 }
 
-function numsMatchSet(userNums, correctNums, tol = 0.05) {
+// Do two lists of numbers match in any order, each within tol? (Solution sets.)
+export function numsMatchSet(userNums, correctNums, tol = 0.05) {
   if (userNums.length !== correctNums.length || userNums.length === 0) return false;
   const used = new Array(correctNums.length).fill(false);
   for (const u of userNums) {
@@ -190,7 +223,7 @@ function numsMatchSet(userNums, correctNums, tol = 0.05) {
 // ============ Chart geometry / sampling helpers ============
 // Sample y = fn(x) over [xmin, xmax], breaking the line (via a {x, y:null} gap point)
 // wherever the value is undefined/huge or jumps sharply (crossing an asymptote).
-function sampleFn(fn, xmin, xmax, opts) {
+export function sampleFn(fn, xmin, xmax, opts) {
   opts = opts || {};
   const n = opts.n || 160;
   const yClip = opts.yClip || 40;
@@ -214,7 +247,8 @@ function sampleFn(fn, xmin, xmax, opts) {
   return pts;
 }
 
-function circlePoints(cx, cy, r, n) {
+// n + 1 points round a circle, for charts
+export function circlePoints(cx, cy, r, n) {
   n = n || 120;
   const pts = [];
   for (let i = 0; i <= n; i++) {
@@ -224,7 +258,8 @@ function circlePoints(cx, cy, r, n) {
   return pts;
 }
 
-function ellipsePoints(cx, cy, rx, ry, n) {
+// n + 1 points round an axis-aligned ellipse, for charts
+export function ellipsePoints(cx, cy, rx, ry, n) {
   n = n || 120;
   const pts = [];
   for (let i = 0; i <= n; i++) {
@@ -235,7 +270,7 @@ function ellipsePoints(cx, cy, rx, ry, n) {
 }
 
 // orientation: 'right'|'left' -> y^2 = k x  (param by y); 'up'|'down' -> x^2 = k y (param by x)
-function parabolaPoints(orientation, k, range, n) {
+export function parabolaPoints(orientation, k, range, n) {
   n = n || 100;
   range = range || Math.max(8, Math.abs(k) * 1.2);
   const pts = [];
@@ -251,7 +286,7 @@ function parabolaPoints(orientation, k, range, n) {
 }
 
 // centered at origin. xMajor true: vertices on x-axis (x = ±a cosh t, y = b sinh t)
-function hyperbolaPoints(a, b, xMajor, n) {
+export function hyperbolaPoints(a, b, xMajor, n) {
   n = n || 60;
   const tRange = 2.2;
   function branch(sign) {
@@ -267,7 +302,7 @@ function hyperbolaPoints(a, b, xMajor, n) {
 }
 
 // image of the unit square [(0,0),(1,0),(1,1),(0,1)] under [[a,b],[c,d]], closed loop
-function transformSquare(a, b, c, d) {
+export function transformSquare(a, b, c, d) {
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
   return corners.map(([x, y]) => ({ x: round2(a * x + b * y), y: round2(c * x + d * y) }));
 }
@@ -275,7 +310,7 @@ function transformSquare(a, b, c, d) {
 // origin-anchored arrows showing where the standard basis vectors i=(1,0), j=(0,1) land
 // under [[a,b],[c,d]] — i.e. the two columns of the matrix. This is the direct visual
 // link between "matrix entries" and "matrix as transformation".
-function basisVectorSeries(a, b, c, d, opts) {
+export function basisVectorSeries(a, b, c, d, opts) {
   opts = opts || {};
   return [
     { name: opts.name1 || 'î → col 1', type: 'line', data: [{ x: 0, y: 0 }, { x: a, y: c }], color: opts.color1 || '#c792ea', marker: { enabled: true, radius: 5 }, lineWidth: 2 },
@@ -284,7 +319,7 @@ function basisVectorSeries(a, b, c, d, opts) {
 }
 
 // square (equal-aspect) [xRange, yRange] bounding box covering all given point arrays, with margin
-function squareRangeFromPoints(pointArrays, margin) {
+export function squareRangeFromPoints(pointArrays, margin) {
   margin = margin || 1;
   let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
   for (const arr of pointArrays) {

@@ -9,18 +9,28 @@
 // then the right answer; answers quick checks and dialogue turns correctly;
 // clicks through widgets; and reaches the recap. It then checks: no console
 // errors, no KaTeX errors, the done flag in localStorage, resume after reload,
-// the Practise link opening the right Practice tab, and no horizontal scrolling
-// at phone width (390 px).
+// the Practise link opening the right Practice tab, the Code tab (colours, outline,
+// callers, line links), and no horizontal scrolling at phone width (390 px).
 const http = require('http');
+// Node's file and path modules
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 
+// The repository root, served over HTTP for the browser
 const ROOT = path.join(__dirname, '..', '..');
-const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'math', 'stories.json'), 'utf8'));
+// The timeline index plus each built lesson's own file, gathered as { acts, strands, lessons, content }
+const LESSONS = path.join(ROOT, 'math', 'lessons');
+// The lessons, read the same way the app reads them
+const DATA = JSON.parse(fs.readFileSync(path.join(LESSONS, 'index.json'), 'utf8'));
+DATA.content = {};
+for (const l of DATA.lessons.filter((l) => l.built)) DATA.content[l.id] = JSON.parse(fs.readFileSync(path.join(LESSONS, `${l.id}.json`), 'utf8'));
+// The Chrome or Chromium binary Playwright drives
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
+// Content types for the little test server
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
 
+// A minimal static file server for the repository on a free port
 function serve() {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -33,10 +43,16 @@ function serve() {
   return new Promise((resolve) => server.listen(0, () => resolve(server)));
 }
 
+// Everything that went wrong; the script exits with code 1 if there is any
 const failures = [];
+// Record a failure unless cond is true
 const expect = (cond, msg) => { if (!cond) failures.push(msg); };
+// An answer as a learner would type it (sets as "2, 5")
 const asInput = (v) => (Array.isArray(v) ? v.join(', ') : String(v));
 
+// Answer one problem card like a learner: each `mistakes` value first (it must not
+// be accepted), then a hint, then the right answer, using the calculator when the
+// problem has one
 async function solveProblem(page, card, p) {
   for (const m of p.mistakes || []) {
     await card.locator('.answer-fields input').first().fill(asInput(m.value));
@@ -65,6 +81,9 @@ async function solveProblem(page, card, p) {
   expect(/Correct/.test(await card.locator('.feedback').innerText()), `${p.id}: right answer not accepted`);
 }
 
+// Play one lesson from the timeline to the recap: press Next, solve problems, answer
+// quick checks and dialogue turns, click through diagrams. Then check the saved done
+// flag, KaTeX errors, resuming after a reload and the Practise link.
 async function walkLesson(page, id) {
   const lesson = { ...DATA.lessons.find((l) => l.id === id), ...DATA.content[id] };
   const problems = {};
@@ -143,6 +162,28 @@ async function walkLesson(page, id) {
 
   for (const id of built) await walkLesson(page, id);
 
+  // The Code tab: overview, a file with its outline and call graph, deep links
+  await page.locator('.subject-btn', { hasText: 'Code' }).click();
+  await page.locator('.cv-card').first().waitFor();
+  expect(/^#code/.test(new URL(page.url()).hash), 'Code tab did not set a #code address');
+  expect(await page.locator('.cv-card').count() >= 5, 'Code overview shows too few cards');
+  await page.locator('.cv-tree a.cv-file[data-path="app.js"]').click();
+  await page.locator('.cv-code .cl').first().waitFor();
+  expect(await page.locator('.cv-code .hljs-comment').count() > 10, 'app.js is not colour-coded');
+  expect(await page.locator('.cv-sym').count() > 20, 'app.js outline lists too few declarations');
+  await page.locator('.cv-sym-head', { hasText: 'renderProblem' }).first().click();
+  await page.locator('.cv-sym.open .cv-chip').first().waitFor();
+  expect(await page.locator('.cv-sym.open .cv-rel', { hasText: 'Called by' }).locator('.cv-chip').count() >= 1, 'renderProblem shows no callers');
+  expect(await page.locator('.cl.in').count() > 10, 'opening a declaration did not shade its lines');
+  await page.goto(base + '#code/stories/stories.js');
+  await page.locator('.cv-sym').first().waitFor();
+  const defLine = Number(await page.locator('.cv-sym', { has: page.locator('.cv-sym-name', { hasText: /^renderLesson$/ }) }).getAttribute('data-line'));
+  await page.goto(base + `#code/stories/stories.js:${defLine + 5}`);
+  await page.locator(`#L${defLine + 5}.hit`).waitFor();
+  expect(await page.locator('.cv-sym.open .cv-sym-name').innerText() === 'renderLesson', 'a line link did not open its declaration');
+  await page.locator('.subject-btn', { hasText: 'Stories' }).click();
+  expect(!new URL(page.url()).hash, 'leaving the Code tab did not clear the address');
+
   // By strand view
   await page.locator('.pill', { hasText: 'By strand' }).click();
   expect(await page.locator('.tl-act').count() >= 5, 'strand view did not render');
@@ -154,6 +195,9 @@ async function walkLesson(page, id) {
   await page.locator('button.tl-card').first().click();
   await page.locator('.recap').waitFor();
   expect(await overflow() <= 0, `lesson scrolls sideways at 390px (${await overflow()}px)`);
+  await page.goto(base + '#code/practice/core.js');
+  await page.locator('.cv-code .cl').first().waitFor();
+  expect(await overflow() <= 0, `Code tab scrolls sideways at 390px (${await overflow()}px)`);
   if (process.env.SHOTS) {
     await page.screenshot({ path: path.join(process.env.SHOTS, 'lesson-390.png'), fullPage: true });
   }

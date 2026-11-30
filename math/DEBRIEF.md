@@ -101,7 +101,7 @@ python3 -m http.server 8000                                          # then open
 
    It's also a natural lesson for a female learner (Galileo's daughter Maria Celeste corresponded with him, though she was in a convent; the lesson must stay within what the sources say).
 4. **Cardano (lesson 24).** The most dramatic story (the secret, the oath, the contest), and it leads into complex numbers, which link to existing Algebra practice.
-5. **Split `stories.json` per lesson** before the content grows much further.
+5. ~~**Split `stories.json` per lesson**~~ ✅ done 2026-11-30, with the restructure into ES modules, `stories/blocks/` and `stories/widgets/` (see `STORIES.md` §4).
 6. **Notebook tab:** collect every result learned, searchable, with "Who's who".
 7. **Journey map** on the timeline home: needs coordinates for all 55 lessons.
 8. **A practice subject for the stories:** Physics or Geometry first, so more lessons get *Practise this* links.

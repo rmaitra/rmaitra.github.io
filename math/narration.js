@@ -7,6 +7,7 @@
 (function () {
   'use strict';
 
+  // localStorage key for the chosen narrator: 'off' or a voice name
   const PREF_KEY = 'mathStudio.narrator';
 
   // ---------- spoken text ----------
@@ -24,11 +25,16 @@
     Nicomachus: 'Nye-kommakus',
   };
 
+  // Number words, for spoken fractions like "one fiftieth"
   const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
     'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  // Multiples of ten
   const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  // Ordinals that don't just add "th"
   const ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+  // Roman numerals after a name: "Ptolemy II" is read "Ptolemy the Second"
   const REGNAL = { II: 'Second', III: 'Third', IV: 'Fourth', V: 'Fifth', VI: 'Sixth' };
+  // 0–99 in words: 48 → "forty-eight"
   function words(n) {
     if (n < 20) return ONES[n];
     return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
@@ -41,6 +47,7 @@
     const o = ORD[last] || (last.endsWith('y') ? last.slice(0, -1) + 'ieth' : last + 'th');
     return [...parts, o].join('-');
   }
+  // A fraction as spoken: 1/50 → "one fiftieth", 1/2 → "one half", else "a over b"
   function fraction(a, b) {
     const n = Number(a), d = Number(b);
     if (n === 1 && Number.isInteger(d) && d >= 3 && d < 100) return 'one ' + ordinal(d);
@@ -66,6 +73,9 @@
     return s;
   }
 
+  // Any lesson text → what to say aloud: TeX read as words, *term* markers dropped,
+  // "c. 240 BCE" → "around 240 B.C.E.", fractions, degrees and units spelled out, and
+  // the LEXICON respellings applied.
   function speakable(text) {
     if (!text) return '';
     let s = String(text);
@@ -84,11 +94,13 @@
     return s.replace(/\s+([,.;:?!])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
 
+  // Several strings → spoken sentences, each ending in a full stop
   const join = (...parts) => parts.filter(Boolean).map((p) => {
     const t = speakable(p);
     return /[.?!:…"”][)]?$/.test(t) ? t : t + '.';
   }).join(' ');
 
+  // One dialogue line as spoken: "Name: text", the narration, or its `say` override
   function dialogueLine(step, line) {
     if (line.narration) return line.say || line.narration;
     const name = step.speakers[line.s].name;
@@ -132,23 +144,29 @@
 
   // ---------- player (browser only) ----------
   let current = null;       // { el, onend } for the beat being read
+  // False in Node and in browsers without speech synthesis
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   // 'off' or the chosen voice's name
   function pref() {
     try { return localStorage.getItem(PREF_KEY) || 'off'; } catch (e) { return 'off'; }
   }
+  // Save the narrator choice
   function setPref(v) {
     try { localStorage.setItem(PREF_KEY, v); } catch (e) { /* ignore */ }
   }
+  // This device's English voices, sorted by accent then name
   function deviceVoices() {
     if (!canSpeak) return [];
     return speechSynthesis.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang))
       .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
   }
+  // The saved voice, if this device has it
   const chosenVoice = () => deviceVoices().find((v) => v.name === pref());
+  // Narration is on when the saved voice exists on this device
   const enabled = () => !!chosenVoice();
 
+  // The current reading ended or was stopped: un-highlight its element, call its onend
   function finish() {
     if (!current) return;
     const c = current;
@@ -156,6 +174,7 @@
     if (c.el) c.el.classList.remove('speaking');
     if (c.onend) c.onend();
   }
+  // Stop reading at once
   function stop() {
     if (canSpeak) speechSynthesis.cancel();
     finish();
@@ -208,6 +227,8 @@
     return select;
   }
 
+  // The public interface: module.exports in Node, window.Narration in browsers.
+  // stories/stories.js uses beatText, play, stop, control, enabled and isPlaying.
   const api = { beatText, speakable, play, stop, control, enabled, isPlaying: () => !!current };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Narration = api;

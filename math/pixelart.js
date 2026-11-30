@@ -14,14 +14,23 @@
 // Characters are generated from a spec (see CHARACTER below); nothing here is a
 // likeness of a real person.
 var PixelArt = (function () {
+  // Default picture size in art pixels; CSS scales the canvas up
   const W = 288, H = 120;
+  // Animation frame rate, low on purpose to feel like a DOS game
   const FPS = 8;
 
+  // '#rrggbb' → [r, g, b]
   const hx = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  // Blend two colours: t = 0 gives a, t = 1 gives b
   const mixRGB = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  // 4×4 ordered-dither matrix: a gradient alternates two palette colours in this
+  // pattern instead of blending them, as VGA games did
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  // Repeatable pseudo-random number in [0, 1) from two integers, so scattered details
+  // (stars, bricks, ripples) land in the same place on every frame
   const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
+  // Sky gradients by time of day (a picture's `sky`), top to bottom
   const SKIES = {
     morning: ['#3c5c8c', '#5a7cae', '#8aa4c4', '#c8c0a4', '#e6cc96'],
     afternoon: ['#35558a', '#5078b0', '#86a2c2', '#d4bc8a', '#e8b872'],
@@ -29,6 +38,7 @@ var PixelArt = (function () {
     night: ['#060a1a', '#0c1430', '#141e40', '#1c2848', '#243054'],
     noon: ['#1c4686', '#2a5ea4', '#4a80c0', '#7aa8d6', '#b4d0e6']
   };
+  // The shared scenery palette, as [r, g, b]
   const P = {
     outline: hx('#120c10'),
     brick: hx('#9a7450'), brickLit: hx('#b88c5e'), brickShade: hx('#6a4e36'), brickDark: hx('#3e2c20'),
@@ -63,6 +73,10 @@ var PixelArt = (function () {
   };
 
   // ---------- frame buffer ----------
+  // An RGBA pixel buffer that everything draws into. Its prototype has the drawing
+  // tools: set/get, rect, dither, tint, vgrad (a dithered vertical gradient), ellipse,
+  // sprite (draw text rows through a colour legend) and blit (copy another Buf,
+  // optionally mirrored). Scenes, character sprites and portraits are all Bufs.
   function Buf(w, h) {
     this.w = w; this.h = h;
     this.d = new Uint8ClampedArray(w * h * 4);
@@ -124,6 +138,9 @@ var PixelArt = (function () {
   };
 
   // ---------- sprites ----------
+  // Sprites are drawn as rows of text: each letter is a colour from the legend passed
+  // to Buf.sprite, and '.' is transparent.
+  // A small sailing boat
   const SAIL_BOAT = [
     '.........s..........',
     '........ss..........',
@@ -140,6 +157,7 @@ var PixelArt = (function () {
     '.HhhhhhhhhhhhhhhhH..',
     '..HHHHHHHHHHHHHHH...'
   ];
+  // A round reed boat (kuphar), as used on the Tigris at Baghdad
   const KUPHAR = [
     '.....p......',
     '....fp......',
@@ -150,6 +168,7 @@ var PixelArt = (function () {
     '.KkkkkkkK...',
     '..KKKKKK....'
   ];
+  // The horseman statue on top of Baghdad's Green Dome
   const HORSEMAN = [
     '..l.',
     '..l.',
@@ -158,6 +177,7 @@ var PixelArt = (function () {
     'hhhh',
     'h..h'
   ];
+  // Date-palm fronds (the trunk is drawn separately)
   const PALM_CROWN = [
     '..aa.....aa...',
     '.abba...abba..',
@@ -167,6 +187,7 @@ var PixelArt = (function () {
     '..ab..cc..ba..',
     '.a....cc....a.'
   ];
+  // A bird in two wing positions, for flocks that flap
   const BIRD = [['a.a', '.a.'], ['...', 'aaa']];
   // Greek merchant ship: square striped sail, curved stern post, steering oar
   const MERCHANT = [
@@ -186,6 +207,7 @@ var PixelArt = (function () {
     '..................o..',
     '.................o...'
   ];
+  // A clay amphora for harbour and market scenes
   const AMPHORA = [
     '.aa.',
     'a..a',
@@ -824,7 +846,9 @@ var PixelArt = (function () {
   // dress 'modern' (20th century): robe = shirt or blouse, outer = an open lab coat or jacket,
   //   legs = trouser colour, or skirt = skirt colour; hairStyle 'bob' | 'bun'; prop 'flask' | 'clipboard'
   const SKIN = { light: ['#d8a882', '#a87a5a'], medium: ['#b98260', '#8a5a3e'], deep: ['#8a5a3a', '#5e3a24'] };
+  // Hair colours by name
   const HAIR = { black: '#1a1412', brown: '#3a2618', grey: '#8a8480', salt: '#5e5856', white: '#d0ccc4' };
+  // Cloth colours by name: [base, shadow, highlight]
   const CLOTH = {
     black: ['#2a2632', '#18161e', '#3e3848'], white: ['#d8d0c0', '#a89e8c', '#f0ead8'],
     undyed: ['#b8a684', '#8a7a5c', '#d4c4a0'], indigo: ['#34467a', '#222e52', '#4a5e9a'],
@@ -833,8 +857,11 @@ var PixelArt = (function () {
     grey: ['#6a6e78', '#4a4e58', '#868a94'], khaki: ['#9a8a5e', '#70643e', '#b4a476'], navy: ['#262e4a', '#181e32', '#38426a'],
     sky: ['#7e9cc0', '#58749a', '#a0bcd8'], rose: ['#b06a6a', '#844848', '#cc8a88']
   };
+  // A cloth colour name → its three shades as [r, g, b]
   const cl = (name, fallback) => (CLOTH[name] || CLOTH[fallback] || CLOTH.undyed).map(hx);
 
+  // Draw a side-view head into sprite g at (ox, oy): skin, hair, beard, headwear and
+  // an eye that closes when `blink` is true. Used by every body sprite.
   function drawHead(g, spec, ox, oy, blink) {
     const [skin, skinShade] = (SKIN[spec.skin] || SKIN.medium).map(hx);
     const hair = hx(HAIR[spec.hair] || HAIR.black);
@@ -879,6 +906,8 @@ var PixelArt = (function () {
     }
   }
 
+  // A copy of a sprite with a dark one-pixel outline round its shape, so figures
+  // stand out from busy backgrounds
   function outline(g) {
     const out = new Buf(g.w, g.h);
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
@@ -948,6 +977,9 @@ var PixelArt = (function () {
     return outline(g);
   }
 
+  // A standing character (18×38, facing right) for one animation frame, in a robe or
+  // a chiton by spec.dress. Breathing and blinking are offset by spec.seed so a crowd
+  // doesn't move in step. 'modern' dress is handed to standingModern().
   function standing(spec, frame) {
     if (spec.dress === 'modern') return standingModern(spec, frame);
     const g = new Buf(18, 38);
@@ -1044,8 +1076,12 @@ var PixelArt = (function () {
   }
 
   // ---------- rendering ----------
+  // True when the visitor asked for reduced motion: pictures are drawn once, not animated
   const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Draw one frame of a picture into b: the KIT layers in order, then the cast sorted
+  // back to front (standing or sitting, with optional shadows), then glows and light
+  // beams on top.
   function drawScene(b, spec, chars, t, frame) {
     const ctx = { t, frame, sky: spec.sky || 'morning' };
     const after = [];
@@ -1066,6 +1102,9 @@ var PixelArt = (function () {
     for (const layer of after) KIT[layer.kit](b, layer, ctx);
   }
 
+  // Public: put a picture into el: a canvas, a caption with source links, and an
+  // animation loop at FPS that only runs while the picture is on screen and stops
+  // when it leaves the page. The scene and picture step types call this.
   function picture(el, spec, chars, env) {
     const [w, hgt] = spec.size || [W, H];
     const canvas = document.createElement('canvas');

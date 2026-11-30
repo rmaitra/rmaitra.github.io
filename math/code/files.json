@@ -1,0 +1,156 @@
+{
+  "folders": {
+    "": "Kosmos: A Mathematical Voyage. A static site with no framework and no build step: plain HTML and CSS, and JavaScript as native ES modules, served by GitHub Pages. index.html loads app.js, which runs the tabs and imports everything else.",
+    "practice/": "The Algebra and Arithmetic tabs. Each subject has a JSON file of Learn content (concepts and worked examples) and a module of problem generators for Practice, registered in subjects.js.",
+    "stories/": "The Stories tab: the timeline home and the lesson player. A lesson is a list of steps; the player reveals them one beat per press of Next and waits while a problem, question or diagram is unfinished.",
+    "stories/blocks/": "One module per family of step types (scene, problem, dialogue, …). index.js lists them and documents the contract between a step type and the player.",
+    "stories/widgets/": "The interactive diagrams lessons embed, one file each, listed in index.js.",
+    "lessons/": "Lesson content as data: index.json is the 55-lesson timeline, and each built lesson has its own file with its steps, characters, pictures and sources.",
+    "tools/": "Node scripts run by hand from the repo root: the lesson validator, the browser walk-through, the map builder and this file list.",
+    "code/": "The Code tab you are reading: a file browser that colours the source, lists each file's functions with their comments, and works out what calls what."
+  },
+  "files": [
+    {
+      "path": "DEBRIEF.md"
+    },
+    {
+      "path": "ROADMAP.md"
+    },
+    {
+      "path": "STORIES.md"
+    },
+    {
+      "path": "STORY_LESSONS.md"
+    },
+    {
+      "path": "about.html"
+    },
+    {
+      "path": "app.js"
+    },
+    {
+      "path": "code/analyze.js"
+    },
+    {
+      "path": "code/viewer.css"
+    },
+    {
+      "path": "code/viewer.js"
+    },
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "lessons/al-jabr.json",
+      "note": "Lesson 16, “Restoring and balancing” (Baghdad, c. 820): its role, goals, characters, steps and sources."
+    },
+    {
+      "path": "lessons/earth.json",
+      "note": "Lesson 8, “Measuring the Earth” (Alexandria, c. 240 BCE): its role, goals, characters, steps and sources."
+    },
+    {
+      "path": "lessons/index.json",
+      "note": "The timeline: the six Acts, the strands (algebra, geometry, physics, …) and all 55 lessons with their year, place, people and order. \"built\": true marks a lesson that has its own file here."
+    },
+    {
+      "path": "map-data.json",
+      "note": "Coastlines, lakes and rivers for the pixel maps, built from Natural Earth by tools/build-map.mjs and compressed. Generated: don't edit by hand."
+    },
+    {
+      "path": "narration.js"
+    },
+    {
+      "path": "package.json",
+      "note": "Marks every .js file in math/ as an ES module for Node, so the tools in tools/ can import the app's own code. Browsers ignore it."
+    },
+    {
+      "path": "pixelart.js"
+    },
+    {
+      "path": "pixelmap.js"
+    },
+    {
+      "path": "practice/algebra.js"
+    },
+    {
+      "path": "practice/algebra.json",
+      "note": "Learn content for the Algebra tab: for each topic, its concepts with explanations and worked examples (KaTeX math in \\( \\))."
+    },
+    {
+      "path": "practice/arithmetic.js"
+    },
+    {
+      "path": "practice/arithmetic.json",
+      "note": "Learn content for the Arithmetic tab: for each topic, its concepts with explanations and worked examples."
+    },
+    {
+      "path": "practice/core.js"
+    },
+    {
+      "path": "practice/subjects.js"
+    },
+    {
+      "path": "stories/answers.js"
+    },
+    {
+      "path": "stories/blocks/choice.js"
+    },
+    {
+      "path": "stories/blocks/derive.js"
+    },
+    {
+      "path": "stories/blocks/index.js"
+    },
+    {
+      "path": "stories/blocks/people.js"
+    },
+    {
+      "path": "stories/blocks/problem.js"
+    },
+    {
+      "path": "stories/blocks/text.js"
+    },
+    {
+      "path": "stories/blocks/widget.js"
+    },
+    {
+      "path": "stories/dom.js"
+    },
+    {
+      "path": "stories/stories.js"
+    },
+    {
+      "path": "stories/widgets/balance.js"
+    },
+    {
+      "path": "stories/widgets/completeSquare.js"
+    },
+    {
+      "path": "stories/widgets/index.js"
+    },
+    {
+      "path": "stories/widgets/noonSun.js"
+    },
+    {
+      "path": "stories/widgets/sieve.js"
+    },
+    {
+      "path": "stories/widgets/sunRays.js"
+    },
+    {
+      "path": "stories/widgets/util.js"
+    },
+    {
+      "path": "tools/build-code-index.mjs"
+    },
+    {
+      "path": "tools/build-map.mjs"
+    },
+    {
+      "path": "tools/check-stories.mjs"
+    },
+    {
+      "path": "tools/walkthrough.cjs"
+    }
+  ]
+}

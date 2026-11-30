@@ -1,8 +1,24 @@
+// ============ Algebra practice: problem generators ============
+// One function per problem type; TOPIC_GENERATORS at the bottom lists them by topic
+// for practice/subjects.js. app.js calls a generator each time "New Problem" is
+// pressed (loadProblem) and draws what it returns:
+//
+//   { id, label, prompt (KaTeX in \( \)), fields: [{ id, label, type }],
+//     correctAnswer, check(values) → { ok, message }, steps: [worked solution lines],
+//     finalAnswer, chart? (Highcharts series, plus revealSeries shown with the answer) }
+//
+// Numbers are chosen at random but built backwards from a known answer, so every
+// problem has a clean solution. Helpers (random numbers, formatting, answer
+// checkers, chart point samplers) come from core.js.
+import { rnd, rndNonZero, choice, round2, fmtBinom, fmtComplex, fmtComplexTerm, checkExpressionEquiv, parsePoints, pointSetsMatch, parseDirectrix, near, fmtPoly, fmtMatrix, divisorsOf, det3, numsMatchSet, sampleFn, circlePoints, ellipsePoints, parabolaPoints, hyperbolaPoints, transformSquare, basisVectorSeries, squareRangeFromPoints } from './core.js';
+
 
 // "+ 6" / "- 6" for splicing after an operator slot
 function signMag(n) { return (n >= 0 ? '+ ' : '- ') + Math.abs(n); }
 
 // ============ Complex Numbers ============
+// (a + bi) + (c + di): answer as real part and coefficient of i, checked with near().
+// The chart draws both numbers and their sum as arrows on the complex plane.
 function genAddComplex() {
   const a = rnd(-9, 9), b = rnd(-9, 9), c = rnd(-9, 9), d = rnd(-9, 9);
   const re = a + c, im = b + d;
@@ -38,6 +54,7 @@ function genAddComplex() {
   };
 }
 
+// (a + bi)(c + di), using i² = -1: answer as real and imaginary parts
 function genMultiplyComplex() {
   const a = rnd(-6, 6), b = rnd(-6, 6), c = rnd(-6, 6), d = rnd(-6, 6);
   const re = a * c - b * d, im = a * d + b * c;
@@ -78,6 +95,8 @@ function genMultiplyComplex() {
   };
 }
 
+// (a + bi) ÷ (c + di), by multiplying top and bottom by the conjugate: answer as
+// real and imaginary parts
 function genDivideComplex() {
   let c, d;
   do { c = rnd(-5, 5); d = rnd(-5, 5); } while (c === 0 && d === 0);
@@ -119,6 +138,9 @@ function genDivideComplex() {
 }
 
 // ============ Polynomial Operations & Factoring ============
+// Divide (x + a)(x + b), multiplied out, by (x + a). The quotient is typed as an
+// expression and checked with checkExpressionEquiv; the chart shows the quotient's
+// line with a hole at x = -a.
 function genPolyDivision() {
   const a = rndNonZero(-6, 6), b = rndNonZero(-6, 6);
   const dividendTerms = [{ coef: 1, pow: 2 }, { coef: a + b, pow: 1 }, { coef: a * b, pow: 0 }];
@@ -156,6 +178,8 @@ function genPolyDivision() {
   };
 }
 
+// Factor x³ ± a³ with the sum/difference of cubes pattern; any equivalent
+// factored form is accepted
 function genSumDiffCubes() {
   const b = rnd(2, 6);
   const n = b ** 3;
@@ -198,6 +222,7 @@ function genSumDiffCubes() {
   };
 }
 
+// Factor x² + bx + c built from two integer roots; any equivalent form is accepted
 function genTrinomialFactor() {
   let p = rndNonZero(-9, 9), q = rndNonZero(-9, 9);
   if (p === q) q = q > 0 ? q - 1 : q + 1;
@@ -233,6 +258,7 @@ function genTrinomialFactor() {
   };
 }
 
+// Find the remainder of a cubic p(x) ÷ (x - a) by evaluating p(a). The chart marks (a, p(a)).
 function genRemainderTheorem() {
   const e1 = rndNonZero(-5, 5), e2 = rnd(-5, 5), e3 = rnd(-5, 5), e4 = rnd(-5, 5);
   const a = rndNonZero(-4, 4);
@@ -268,6 +294,8 @@ function genRemainderTheorem() {
 }
 
 // ============ Rational Expressions & Equations ============
+// Simplify a ratio of two quadratics that share a factor, checked as an expression.
+// The chart shows the hole where the shared factor cancels.
 function genSimplifyRational() {
   const r = rndNonZero(-6, 6);
   const p = rndNonZero(-6, 6);
@@ -312,6 +340,7 @@ function genSimplifyRational() {
   };
 }
 
+// Add two fractions with linear denominators into a single expression
 function genAddRational() {
   let a = rndNonZero(-6, 6), b = rndNonZero(-6, 6);
   if (a === b) b = b > 0 ? b - 1 : b + 1;
@@ -352,6 +381,8 @@ function genAddRational() {
   };
 }
 
+// Solve 1/(x + a) + 1/(x + b) = 1/c: one or two solutions, in any order
+// (numsMatchSet). The chart shows the left side meeting the line y = 1/c.
 function genSolveRationalEquation() {
   let a, b, c, B, C, disc, roots;
   let tries = 0;
@@ -413,6 +444,7 @@ function genSolveRationalEquation() {
 }
 
 // ============ Exponential & Logarithmic Functions ============
+// Solve bˣ = N where N is a power of b
 function genSolveExponential() {
   const base = choice([2, 3, 4, 5, 6]);
   const m = choice([1, 1, 1, 2, 3]);
@@ -456,6 +488,7 @@ function genSolveExponential() {
   };
 }
 
+// Solve log_b(x) = n, so x = bⁿ
 function genSolveLogarithm() {
   const base = choice([2, 3, 4, 5]);
   const k = rnd(1, 4);
@@ -495,6 +528,7 @@ function genSolveLogarithm() {
   };
 }
 
+// Combine log(a) + log(b) - log(c) into a single log(N) and give N
 function genLogProperties() {
   const a = rnd(2, 9), b = rnd(2, 9);
   const product = a * b;
@@ -521,7 +555,10 @@ function genLogProperties() {
   };
 }
 
+// Ready-made log(x) + log(x - s) = e equations whose solution x is a whole number
 const LOG_EQ_TABLE = [{ s: 3, e: 1, x: 5 }, { s: 9, e: 1, x: 10 }, { s: 15, e: 2, x: 20 }, { s: 21, e: 2, x: 25 }];
+// Solve log(x) + log(x - s) = e with the product rule: x(x - s) = 10^e. The chart
+// shows y = x(x - s) meeting that line.
 function genLogEquation() {
   const { s, e, x } = choice(LOG_EQ_TABLE);
   return {
@@ -561,6 +598,7 @@ function genLogEquation() {
 }
 
 // ============ Conic Sections ============
+// Complete the square to find a circle's centre and radius from its general form
 function genCircle() {
   const h = rnd(-6, 6), k = rnd(-6, 6), r = rnd(2, 7);
   const d = -2 * h, e = -2 * k, f = h * h + k * k - r * r;
@@ -605,7 +643,9 @@ function genCircle() {
   };
 }
 
+// Pythagorean triples [a, b, c] with c² = a² - b², so the foci land on whole numbers
 const ELLIPSE_TRIPLES = [[5, 3, 4], [5, 4, 3], [13, 12, 5], [13, 5, 12], [10, 8, 6], [10, 6, 8], [17, 15, 8], [17, 8, 15], [25, 24, 7], [25, 7, 24]];
+// An ellipse's vertices and foci, typed as point lists and checked in any order
 function genEllipse() {
   const [a, b, c] = choice(ELLIPSE_TRIPLES);
   const xMajor = Math.random() < 0.5;
@@ -654,6 +694,7 @@ function genEllipse() {
   };
 }
 
+// A parabola's vertex, focus and directrix ("x = …" or "y = …")
 function genParabola() {
   const p = rnd(1, 6);
   const orientation = choice(['right', 'left', 'up', 'down']);
@@ -707,6 +748,7 @@ function genParabola() {
   };
 }
 
+// A hyperbola's vertices and the slope of its positive asymptote
 function genHyperbola() {
   const a = rnd(2, 8);
   let b = rnd(2, 8);
@@ -762,6 +804,8 @@ function genHyperbola() {
 }
 
 // ============ Matrix Algebra ============
+// Multiply two 2×2 matrices. The chart shows what the product does to the unit
+// square and to the basis vectors.
 function genMatrixMultiply() {
   const A = [[rnd(-5, 5), rnd(-5, 5)], [rnd(-5, 5), rnd(-5, 5)]];
   const B = [[rnd(-5, 5), rnd(-5, 5)], [rnd(-5, 5), rnd(-5, 5)]];
@@ -809,6 +853,8 @@ function genMatrixMultiply() {
   };
 }
 
+// A 2×2 determinant. The chart shows the unit square after the transformation,
+// whose area is |det|.
 function genDeterminant() {
   const a = rnd(-6, 6), b = rnd(-6, 6), c = rnd(-6, 6), d = rnd(-6, 6);
   const det = a * d - b * c;
@@ -846,6 +892,7 @@ function genDeterminant() {
   };
 }
 
+// Invert a 2×2 matrix with A⁻¹ = (1/det)·[[d, -b], [-c, a]]
 function genMatrixInverse() {
   let a, b, c, d, det;
   let tries = 0;
@@ -901,6 +948,7 @@ function genMatrixInverse() {
 }
 
 // ============ Systems of Equations (Advanced) ============
+// One equation of a 3×3 system for display: "2x - y + z = 4"
 function fmtLinEq3(a, b, c, rhs) {
   const terms = [];
   if (a !== 0) terms.push({ coef: a, v: 'x' });
@@ -917,6 +965,8 @@ function fmtLinEq3(a, b, c, rhs) {
   return `${s} = ${rhs}`;
 }
 
+// Solve three linear equations in x, y, z, built from a chosen whole-number solution
+// with a non-zero determinant
 function genLinear3x3() {
   const x0 = rnd(-5, 5), y0 = rnd(-5, 5), z0 = rnd(-5, 5);
   let rows, D;
@@ -958,6 +1008,7 @@ function genLinear3x3() {
   };
 }
 
+// A circle and a line: find where they meet (point list, any order)
 function genNonlinearSystem() {
   const p = rnd(1, 7);
   let q = rnd(1, 7);
@@ -1005,7 +1056,9 @@ function genNonlinearSystem() {
   };
 }
 
-const TOPIC_GENERATORS = {
+// The Algebra generators by topic, in the same order as typeMeta in
+// practice/subjects.js
+export const TOPIC_GENERATORS = {
   complexNumbers: [genAddComplex, genMultiplyComplex, genDivideComplex],
   polynomialOperations: [genPolyDivision, genSumDiffCubes, genTrinomialFactor, genRemainderTheorem],
   rationalExpressions: [genSimplifyRational, genAddRational, genSolveRationalEquation],

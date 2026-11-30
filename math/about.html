@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  About Kosmos: why it exists, the Cosmos homage, sources, credits, and how it is
+  built (with diagrams). Its script at the bottom draws a live pixel scene and the
+  cast of characters from the built lessons in lessons/.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -197,22 +202,22 @@
       <div class="diagram-title">The pieces, from data to your screen</div>
       <div class="tier-label">1 · Data (plain JSON; no code in the lessons)</div>
       <div class="row">
-        <div class="box data"><b>Lessons</b><code>stories.json</code><span>The 55-lesson timeline, plus each built lesson's steps, characters, pictures, maps and sources</span></div>
+        <div class="box data"><b>Lessons</b><code>lessons/</code><span>The 55-lesson timeline (<code>index.json</code>), plus one file per built lesson with its steps, characters, pictures, maps and sources</span></div>
         <div class="box data"><b>Map outlines</b><code>map-data.json</code><span>Natural Earth coastlines and rivers, simplified and compressed</span></div>
         <div class="box data"><b>Practice topics</b><code>arithmetic.json</code> · <code>advanced_algebra.json</code><span>Concepts and worked examples</span></div>
       </div>
       <div class="down">↓</div>
       <div class="tier-label">2 · Engines</div>
       <div class="row">
-        <div class="box engine"><b>Lesson player</b><code>stories.js</code><span>Turns a lesson into steps, one per Next; checks answers; saves your place; runs the calculator</span></div>
-        <div class="box engine"><b>Practice</b><code>app.js</code> · generators<span>Endless generated problems with automatic checking</span></div>
+        <div class="box engine"><b>Lesson player</b><code>stories/</code><span>Turns a lesson into steps, one per Next; one module per step type; checks answers; saves your place; runs the calculator</span></div>
+        <div class="box engine"><b>Practice</b><code>practice/</code><span>Endless generated problems with automatic checking</span></div>
       </div>
       <div class="down">↓</div>
       <div class="tier-label">3 · Drawing</div>
       <div class="row">
         <div class="box draw"><b>Scenes &amp; characters</b><code>pixelart.js</code><span>Pixel art from a kit of parts, dithered like VGA games</span></div>
         <div class="box draw"><b>Maps</b><code>pixelmap.js</code><span>Chunky pixel coastlines, pins and routes</span></div>
-        <div class="box draw"><b>Diagrams</b><code>widgets.js</code><span>Step-by-step interactive figures</span></div>
+        <div class="box draw"><b>Diagrams</b><code>stories/widgets/</code><span>Step-by-step interactive figures, one file each</span></div>
         <div class="box draw"><b>Maths</b><span>KaTeX typesetting</span></div>
       </div>
       <div class="down">↓</div>
@@ -269,8 +274,9 @@
     <pre><code>git clone https://github.com/rmaitra/rmaitra.github.io.git
 cd rmaitra.github.io
 python3 -m http.server 8000      # then open http://localhost:8000/math/
-node math/tools/check-stories.mjs  # validate the lessons after editing</code></pre>
-    <p class="muted">A new lesson is mostly data: add its steps, characters and pictures to <code>stories.json</code> and the timeline picks it up. The design notes explain every step type, picture part and rule for writing a lesson.</p>
+node math/tools/check-stories.mjs  # validate the lessons after editing
+node math/tools/build-code-index.mjs  # after adding or moving a file (for the Code tab)</code></pre>
+    <p class="muted">A new lesson is mostly data: write its steps, characters and pictures in <code>lessons/&lt;id&gt;.json</code>, mark it <code>"built": true</code> in <code>lessons/index.json</code>, and the timeline picks it up. The design notes explain every step type, picture part and rule for writing a lesson.</p>
   </main>
 
   <footer>Kosmos: A Mathematical Voyage · by Raj Maitra, built with Claude · MIT licence · <a href="./">Back to the voyage</a></footer>
@@ -278,9 +284,13 @@ node math/tools/check-stories.mjs  # validate the lessons after editing</code></
 <script src="pixelart.js"></script>
 <script>
 (async function () {
-  let data;
-  try { data = await (await fetch('stories.json')).json(); } catch (e) { document.getElementById('cast').textContent = ''; return; }
-  const built = Object.keys(data.content || {});
+  // The timeline index, then every built lesson's own file
+  const data = { content: {} };
+  try {
+    Object.assign(data, await (await fetch('lessons/index.json')).json());
+    for (const l of data.lessons.filter((l) => l.built)) data.content[l.id] = await (await fetch(`lessons/${l.id}.json`)).json();
+  } catch (e) { document.getElementById('cast').textContent = ''; return; }
+  const built = Object.keys(data.content);
   document.getElementById('stat-lessons').textContent = data.lessons.length;
   document.getElementById('stat-built').textContent = built.length;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
