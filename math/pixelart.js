@@ -616,20 +616,222 @@ var PixelArt = (function () {
       b.rect(x - 1, base - 1, 3, 1, P.stoneDark);
       b.rect(x, base - h, 1, h, P.woodDark);
       for (let k = 1; k <= shadow; k++) b.set(x + k, base - 1, P.shadow);
+    },
+    // ----- a mid-20th-century laboratory (used by textbooks/) -----
+    // Painted plaster wall down to y1, with a darker dado below `dado` and a rail between
+    plaster(b, p) {
+      const y1 = p.y1 || 80, dado = p.dado || Math.round(y1 * 0.62);
+      for (let y = 0; y < y1; y++) for (let x = 0; x < b.w; x++) {
+        const base = y > dado ? L.dado : hash(x >> 3, y >> 3) > 0.86 ? L.plasterLit : L.plaster;
+        const edge = Math.min(x, b.w - 1 - x) / 40;
+        b.dither(x, y, y > dado ? L.dadoDark : L.plasterDark, base, Math.min(1, 0.45 + edge));
+      }
+      b.rect(0, dado, b.w, 1, L.rail);
+      b.rect(0, dado + 1, b.w, 1, L.dadoDark);
+    },
+    // Sash window: sky, a line of far hills and a palm, behind white glazing bars
+    sash(b, p, ctx) {
+      const { x, y, w, h } = p;
+      const sky = SKIES[ctx.sky] || SKIES.morning;
+      b.vgrad(x, y, w, h, sky);
+      if (ctx.sky === 'night') for (let k = 0; k < 6; k++) b.set(x + 2 + Math.floor(hash(k, 5) * (w - 4)), y + 2 + Math.floor(hash(k, 9) * (h * 0.5)), P.star);
+      const hill = ctx.sky === 'night' ? hx('#0a1020') : hx('#5a6a7c');
+      for (let i = 0; i < w; i++) {
+        const top = y + h - 5 - Math.round(3 * Math.sin((i + x) / 9) + 2 * Math.sin((i + x) / 4));
+        for (let j = top; j < y + h; j++) b.set(x + i, j, hill);
+      }
+      if (p.palm !== false) {
+        const px = x + Math.round(w * 0.72), frond = ctx.sky === 'night' ? hx('#0c1a14') : P.frondDark;
+        b.rect(px, y + h - 12, 1, 12, ctx.sky === 'night' ? hx('#0a0c10') : P.palmTrunkDark);
+        [[-3, 1], [-2, 0], [-1, -1], [1, -1], [2, 0], [3, 1], [0, -2]].forEach(([dx, dy]) => b.set(px + dx, y + h - 12 + dy, frond));
+      }
+      // frame, sash bars and sill
+      b.rect(x - 1, y - 1, w + 2, 1, L.frame); b.rect(x - 1, y + h, w + 2, 1, L.frame);
+      b.rect(x - 1, y - 1, 1, h + 2, L.frame); b.rect(x + w, y - 1, 1, h + 2, L.frameShade);
+      b.rect(x + Math.floor(w / 2), y, 1, h, L.frame);
+      b.rect(x, y + Math.floor(h / 2), w, 1, L.frame);
+      b.rect(x - 3, y + h + 1, w + 6, 2, L.frame);
+      b.rect(x - 3, y + h + 3, w + 6, 1, L.frameShade);
+    },
+    // Linoleum floor in two tones; the tiles widen toward the viewer
+    lino(b, p) {
+      const y0 = p.y;
+      let row = 0;
+      for (let y = y0, band = 3; y < b.h; y += band, band += 2, row++) {
+        const tile = 10 + (y - y0) * 0.45;
+        for (let j = y; j < Math.min(b.h, y + band); j++) for (let x = 0; x < b.w; x++) {
+          const col = Math.floor((x - b.w / 2) / tile + 400);
+          b.set(x, j, (col + row) % 2 ? L.lino : L.linoAlt);
+        }
+        b.rect(0, y, b.w, 1, L.linoLine);
+      }
+    },
+    // Laboratory bench seen from the front: dark slab top over cupboard doors
+    bench(b, p) {
+      const { x, y, w, h = 22 } = p;
+      b.rect(x, y, w, 3, L.slab); b.rect(x, y, w, 1, L.slabLit);
+      b.rect(x + 2, y + 3, w - 4, h - 3, L.cupboard);
+      b.rect(x + 2, y + 3, w - 4, 1, L.cupboardDark);
+      const door = 18;
+      for (let dx = 2; dx < w - 4; dx += door) {
+        b.rect(x + dx, y + 4, 1, h - 5, L.cupboardDark);
+        b.rect(x + dx + 2, y + 6, Math.min(door, w - 4 - dx) - 3, 1, L.cupboardLit);
+        b.set(x + dx + Math.min(door, w - 4 - dx) - 3, y + Math.round(h / 2) + 2, L.steelLit);
+      }
+      b.rect(x + 4, y + h, w - 8, 2, L.kick);
+    },
+    // Glassware standing on a surface at `base`. items: [{ kind: 'flask' | 'beaker' | 'bottle' | 'rack' | 'burner',
+    //   x, liquid: 'broth' | 'clear' | 'blue' | 'none', shake }]
+    glassware(b, p, ctx) {
+      const base = p.base;
+      const liq = { broth: L.broth, clear: L.water, blue: L.blueLiq };
+      for (const it of p.items || []) {
+        const x = it.x + (it.shake && ctx.frame % 4 < 2 ? 1 : 0);
+        const fill = liq[it.liquid || 'clear'];
+        if (it.kind === 'flask') {
+          // conical flask: 9 wide at the base, narrowing to a 3-wide neck
+          for (let k = 0; k < 7; k++) {
+            const half = 4 - Math.floor(k * 0.6);
+            for (let i = -half; i <= half; i++) b.set(x + i, base - 1 - k, Math.abs(i) === half ? L.glass : k < 4 && fill ? fill : L.glassIn);
+          }
+          b.rect(x - 1, base - 11, 3, 4, L.glassIn); b.rect(x - 1, base - 11, 1, 4, L.glass); b.rect(x + 1, base - 11, 1, 4, L.glass);
+          b.rect(x - 2, base - 12, 5, 1, it.liquid === 'broth' ? L.cotton : L.glass);
+          b.rect(x - 4, base - 1, 9, 1, L.glass);
+        } else if (it.kind === 'beaker') {
+          b.rect(x - 3, base - 8, 7, 8, L.glassIn);
+          if (fill) b.rect(x - 2, base - 5, 5, 4, fill);
+          b.rect(x - 3, base - 8, 1, 8, L.glass); b.rect(x + 3, base - 8, 1, 8, L.glass); b.rect(x - 3, base - 1, 7, 1, L.glass);
+          b.set(x + 4, base - 8, L.glass);
+        } else if (it.kind === 'bottle') {
+          const c = it.liquid === 'none' ? L.glassIn : L.amber;
+          b.rect(x - 2, base - 9, 5, 9, c); b.rect(x - 2, base - 9, 1, 9, L.amberDark);
+          b.rect(x - 1, base - 12, 3, 3, c); b.rect(x - 1, base - 13, 3, 1, L.slab);
+          b.rect(x - 1, base - 6, 3, 3, P.paper);
+        } else if (it.kind === 'rack') {
+          // a wooden rack of test tubes
+          for (let k = 0; k < 4; k++) { b.rect(x + k * 3, base - 9, 2, 8, L.glassIn); b.rect(x + k * 3, base - 4 - (k % 2), 2, 3 + (k % 2), fill || L.water); }
+          b.rect(x - 2, base - 6, 15, 1, P.woodLit); b.rect(x - 2, base - 1, 15, 1, P.wood);
+          b.rect(x - 2, base - 6, 1, 6, P.wood); b.rect(x + 12, base - 6, 1, 6, P.wood);
+        } else if (it.kind === 'burner') {
+          b.rect(x - 2, base - 1, 5, 1, L.steel); b.rect(x, base - 6, 1, 5, L.steelLit);
+          const f = ctx.frame % 3;
+          b.sprite([['.b.', 'bWb'], ['b..', 'bWb'], ['..b', 'bWb']][f], { b: L.gas, W: P.flameCore }, x - 1, base - 8);
+        }
+      }
+    },
+    // Wall shelf with reagent bottles
+    bottleShelf(b, p) {
+      const { x, y, w } = p;
+      for (let i = x + 3; i < x + w - 4; i += 6) {
+        const tall = 6 + Math.floor(hash(i, y) * 5), amber = hash(i, y + 3) > 0.45;
+        b.rect(i, y - tall, 4, tall, amber ? L.amber : L.glassIn);
+        b.rect(i, y - tall, 1, tall, amber ? L.amberDark : L.glass);
+        b.rect(i + 1, y - tall - 2, 2, 2, amber ? L.amber : L.glassIn);
+        b.rect(i + 1, y - tall - 3, 2, 1, L.slab);
+        if (tall > 7) b.rect(i + 1, y - 5, 3, 2, P.paper);
+      }
+      b.rect(x, y, w, 2, P.woodLit); b.rect(x, y + 2, w, 1, P.woodDark);
+      b.rect(x + 2, y + 3, 1, 3, P.woodDark); b.rect(x + w - 3, y + 3, 1, 3, P.woodDark);
+    },
+    // Blackboard in a wooden frame. marks: 'tubes' draws three chalk tubes with bands, 'helix' two crossing strands
+    blackboard(b, p) {
+      const { x, y, w, h, marks } = p;
+      b.rect(x - 1, y - 1, w + 2, h + 2, P.wood);
+      b.rect(x, y, w, h, L.board);
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (hash(i >> 2, j >> 1) > 0.9) b.set(i, j, L.boardLit);
+      b.rect(x - 1, y + h + 1, w + 2, 1, P.woodLit);
+      b.rect(x + 4, y + h, 4, 1, L.chalk);
+      if (marks === 'tubes') {
+        for (let k = 0; k < 3; k++) {
+          const tx = x + 6 + k * Math.floor((w - 12) / 3);
+          b.rect(tx, y + 4, 1, h - 8, L.chalk); b.rect(tx + 7, y + 4, 1, h - 8, L.chalk); b.rect(tx, y + h - 5, 8, 1, L.chalk);
+          [[0.3, 0.7], [0.5], [0.4, 0.6]][k].forEach((f) => b.rect(tx + 2, y + 4 + Math.round((h - 10) * f), 4, 1, L.chalk));
+        }
+      } else if (marks === 'helix') {
+        for (let i = 4; i < w - 4; i++) {
+          const a = Math.round(Math.sin(i / 3.2) * (h / 2 - 5));
+          b.set(x + i, y + h / 2 + a, L.chalk); b.set(x + i, y + h / 2 - a, L.chalkDim);
+          if (i % 4 === 0) for (let j = -Math.abs(a) + 1; j < Math.abs(a); j += 2) b.set(x + i, y + h / 2 + j, L.chalkDim);
+        }
+      }
+    },
+    // Analytical ultracentrifuge: a floor-standing steel console with a rotor chamber
+    // hatch, dials and a camera housing. `on` lights the lamp and hums.
+    centrifuge(b, p, ctx) {
+      const { x, base, w = 72, h = 48, on } = p;
+      const y = base - h + (on && ctx.frame % 2 ? 0 : 0);
+      b.rect(x, y, w, h, L.steel);
+      b.rect(x, y, w, 2, L.steelLit); b.rect(x, y, 1, h, L.steelLit); b.rect(x + w - 2, y, 2, h, L.steelDark);
+      b.rect(x + 2, base - 3, w - 4, 3, L.steelDark);
+      // rotor chamber door with a round port
+      const cx = x + Math.round(w * 0.3), cy = y + Math.round(h * 0.45);
+      b.rect(cx - 13, cy - 13, 27, 27, L.steelDark);
+      b.ellipse(cx, cy, 11, 11, L.steelLit); b.ellipse(cx, cy, 9, 9, L.port);
+      if (on) { const a = ctx.frame * 1.3; b.set(cx + Math.round(Math.cos(a) * 6), cy + Math.round(Math.sin(a) * 6), L.steelLit); b.set(cx - Math.round(Math.cos(a) * 6), cy - Math.round(Math.sin(a) * 6), L.steelLit); }
+      b.rect(cx + 12, cy - 2, 2, 5, L.steelLit);
+      // control panel: two dials, switches and a lamp
+      const px = x + Math.round(w * 0.56), pw = w - (px - x) - 5;
+      b.rect(px, y + 6, pw, 18, L.panel);
+      // one round speed dial and one flat meter
+      const dx = px + 7, dy = y + 12;
+      b.ellipse(dx, dy, 4, 4, P.paper);
+      const ang = on ? -0.6 + Math.sin(ctx.t * 2) * 0.08 : -2.2;
+      b.set(dx + Math.round(Math.cos(ang) * 2), dy + Math.round(Math.sin(ang) * 2), L.slab); b.set(dx + Math.round(Math.cos(ang) * 3), dy + Math.round(Math.sin(ang) * 3), L.slab); b.set(dx, dy, L.slab);
+      b.rect(px + 15, y + 9, pw - 19, 6, P.paper);
+      b.rect(px + 15 + Math.round((pw - 21) * (on ? 0.7 : 0.1)), y + 9, 1, 6, L.lampOn);
+      for (let k = 0; k < 4; k++) b.rect(px + 3 + k * 5, y + 20, 2, 2, L.steelLit);
+      b.rect(px + pw - 4, y + 20, 2, 2, on ? (ctx.frame % 8 < 6 ? L.lampOn : L.lampDim) : L.lampOff);
+      // vent grille and camera housing on top
+      for (let j = 0; j < 4; j++) b.rect(px, y + 30 + j * 3, pw, 1, L.steelDark);
+      b.rect(x + Math.round(w * 0.2), y - 9, 20, 9, L.steelDark); b.rect(x + Math.round(w * 0.2), y - 9, 20, 1, L.steel);
+      b.rect(x + Math.round(w * 0.2) + 20, y - 6, 7, 3, L.steelDark);
+    },
+    // Photographic strips on a light box: each row is one sample, dark where DNA absorbed
+    // the ultraviolet light. rows: [[position 0..1, strength 0..1], …] per strip.
+    filmStrips(b, p) {
+      const { x, y, w, rows, rowH = 6, gap = 2 } = p;
+      b.rect(x - 4, y - 4, w + 8, rows.length * (rowH + gap) + 6, L.lightbox);
+      rows.forEach((bands, r) => {
+        const ry = y + r * (rowH + gap);
+        b.rect(x, ry, w, rowH, L.film);
+        for (let i = 0; i < w; i++) {
+          let dark = 0;
+          for (const [pos, amt] of bands) dark += amt * Math.exp(-Math.pow((i - pos * w) / 2.6, 2));
+          for (let j = 0; j < rowH; j++) if (dark > 0.05) b.dither(x + i, ry + j, L.film, L.band, Math.min(1, dark));
+        }
+        b.rect(x, ry, 1, rowH, L.filmEdge); b.rect(x + w - 1, ry, 1, rowH, L.filmEdge);
+      });
     }
+  };
+  // Laboratory palette
+  const L = {
+    plaster: hx('#8e9a8c'), plasterLit: hx('#9ca898'), plasterDark: hx('#5c6860'), dado: hx('#5a6c64'), dadoDark: hx('#3a4844'), rail: hx('#c8ccb8'),
+    frame: hx('#d8d8c8'), frameShade: hx('#9a9a8a'),
+    lino: hx('#5e5a50'), linoAlt: hx('#4a473f'), linoLine: hx('#36342e'),
+    slab: hx('#1c1c20'), slabLit: hx('#4a4a52'), cupboard: hx('#6a5438'), cupboardLit: hx('#8a6e4a'), cupboardDark: hx('#3e3020'), kick: hx('#1a1612'),
+    glass: hx('#cfe0e4'), glassIn: hx('#7e9aa2'), water: hx('#a8c4cc'), broth: hx('#c8a24a'), blueLiq: hx('#4a78b0'), cotton: hx('#f0ece0'),
+    amber: hx('#7a4a1e'), amberDark: hx('#4e2e12'), gas: hx('#5a8ae0'),
+    board: hx('#20382e'), boardLit: hx('#2a463a'), chalk: hx('#e4e4d8'), chalkDim: hx('#8ea096'),
+    steel: hx('#7c8690'), steelLit: hx('#a8b2ba'), steelDark: hx('#4a525a'), port: hx('#14181c'), panel: hx('#2a2e34'),
+    lampOn: hx('#ff5a3a'), lampDim: hx('#a03020'), lampOff: hx('#4a2420'),
+    lightbox: hx('#e8ecd8'), film: hx('#c4ccc0'), filmEdge: hx('#6a7068'), band: hx('#161a1c')
   };
 
   // ---------- characters ----------
   // A character spec: { skin, hair, hairStyle: 'curly', beard: 'none'|'short'|'full'|'long', beardColor,
   //   headwear: 'turban'|'cap'|'none', headwearColor, dress: 'robe'|'chiton', robe, outer,
   //   drape: 'himation', sash, prop: 'book'|'scroll'|'none', seed }
+  // dress 'modern' (20th century): robe = shirt or blouse, outer = an open lab coat or jacket,
+  //   legs = trouser colour, or skirt = skirt colour; hairStyle 'bob' | 'bun'; prop 'flask' | 'clipboard'
   const SKIN = { light: ['#d8a882', '#a87a5a'], medium: ['#b98260', '#8a5a3e'], deep: ['#8a5a3a', '#5e3a24'] };
   const HAIR = { black: '#1a1412', brown: '#3a2618', grey: '#8a8480', salt: '#5e5856', white: '#d0ccc4' };
   const CLOTH = {
     black: ['#2a2632', '#18161e', '#3e3848'], white: ['#d8d0c0', '#a89e8c', '#f0ead8'],
     undyed: ['#b8a684', '#8a7a5c', '#d4c4a0'], indigo: ['#34467a', '#222e52', '#4a5e9a'],
     madder: ['#7e2e2a', '#541e1c', '#9e443c'], saffron: ['#c89a3a', '#94701f', '#e0b85a'],
-    green: ['#33603e', '#20402a', '#4a7e54'], brown: ['#5e3e24', '#3c2816', '#7e5634'], cream: ['#e0d4b4', '#b4a684', '#f4ecd4']
+    green: ['#33603e', '#20402a', '#4a7e54'], brown: ['#5e3e24', '#3c2816', '#7e5634'], cream: ['#e0d4b4', '#b4a684', '#f4ecd4'],
+    grey: ['#6a6e78', '#4a4e58', '#868a94'], khaki: ['#9a8a5e', '#70643e', '#b4a476'], navy: ['#262e4a', '#181e32', '#38426a'],
+    sky: ['#7e9cc0', '#58749a', '#a0bcd8'], rose: ['#b06a6a', '#844848', '#cc8a88']
   };
   const cl = (name, fallback) => (CLOTH[name] || CLOTH[fallback] || CLOTH.undyed).map(hx);
 
@@ -672,6 +874,8 @@ var PixelArt = (function () {
       for (let x = 6; x <= 10; x++) set(x, 3, hair);
       for (let x = 5; x <= 10; x++) set(x, 4, hair);
       if (spec.hairStyle === 'curly') { const hl = mixRGB(hair, [200, 180, 150], 0.25); set(7, 3, hl); set(9, 4, hl); set(5, 6, hl); set(6, 8, hl); set(10, 3, hair); set(11, 4, hair); }
+      if (spec.hairStyle === 'bob') { for (let y = 10; y <= 12; y++) { set(5, y, hair); set(6, y, hair); } set(7, 11, hair); set(10, 4, hair); set(10, 5, hair); }
+      if (spec.hairStyle === 'bun') { set(4, 5, hair); set(4, 6, hair); set(3, 5, hair); set(3, 6, hair); set(4, 4, hair); }
     }
   }
 
@@ -690,7 +894,62 @@ var PixelArt = (function () {
   // dress 'chiton': Greek knee-length tunic with bare arms and legs and sandals;
   //   with drape 'himation' the `outer` colour is a cloak hung from the (far) left
   //   shoulder down the back and wrapped diagonally round the lower body.
+  // 20th-century clothes: shirt, trousers or a skirt, and optionally an open coat to the knee
+  function standingModern(spec, frame) {
+    const g = new Buf(18, 38);
+    const seed = spec.seed || 0;
+    const blink = (frame + seed * 7) % 37 === 0;
+    const breath = Math.floor((frame + seed * 3) / 8) % 2;
+    const shirt = cl(spec.robe || 'white');
+    const coat = spec.outer ? cl(spec.outer) : null;
+    const legs = cl(spec.skirt || spec.legs || 'grey');
+    const [skin, skinShade] = (SKIN[spec.skin] || SKIN.medium).map(hx);
+    const shoe = hx('#1e1814');
+    // shirt
+    for (let y = 13; y <= 22; y++) for (let x = 6; x <= 11; x++) g.set(x, y, x === 6 ? shirt[1] : x === 11 ? shirt[2] : shirt[0]);
+    if (spec.tie) { const t = cl(spec.tie)[0]; for (let y = 14; y <= 19; y++) g.set(10, y, t); }
+    if (spec.skirt) {
+      for (let y = 23; y <= 29; y++) { const a = y < 25 ? 6 : 5, z = y < 25 ? 11 : 12; for (let x = a; x <= z; x++) g.set(x, y, x === a ? legs[1] : x === z ? legs[2] : (x + y) % 5 === 0 ? legs[1] : legs[0]); }
+      for (let y = 30; y <= 35; y++) { g.set(7, y, skinShade); g.set(8, y, skin); g.set(10, y, skinShade); g.set(11, y, skin); }
+    } else {
+      g.rect(6, 22, 6, 1, hx('#2a1e16')); // belt
+      for (let y = 23; y <= 35; y++) { g.set(6, y, legs[1]); g.set(7, y, legs[0]); g.set(8, y, legs[0]); g.set(9, y, legs[1]); g.set(10, y, legs[0]); g.set(11, y, legs[2]); }
+    }
+    g.set(6, 36, shoe); g.set(7, 36, shoe); g.set(8, 36, shoe); g.set(10, 36, shoe); g.set(11, 36, shoe); g.set(12, 36, shoe);
+    if (coat) {
+      // open coat: covers the back and sides, leaving a strip of shirt and legs showing at the front
+      for (let y = 13; y <= 30; y++) {
+        const a = y <= 14 ? 6 : 5, z = y <= 21 ? 11 : 12;
+        for (let x = a; x <= z; x++) {
+          if (x >= 9 && x <= 10 && y <= 30) continue;
+          g.set(x, y, x === a ? coat[1] : x === z ? coat[2] : x === 8 ? coat[1] : coat[0]);
+        }
+      }
+      g.set(9, 13, coat[2]); g.set(10, 13, coat[2]); // collar
+      g.set(7, 24, coat[1]); g.set(7, 25, coat[1]); // pocket
+    }
+    // front arm and what it holds
+    const sleeve = coat || shirt;
+    const prop = spec.prop || 'none';
+    if (prop === 'none') {
+      for (let y = 15; y <= 24; y++) { g.set(10, y, sleeve[0]); g.set(11, y, sleeve[1]); }
+      g.set(11, 25, skin); g.set(10, 25, skin);
+    } else {
+      for (let y = 15; y <= 20; y++) { g.set(10, y, sleeve[0]); g.set(11, y, sleeve[1]); }
+      g.set(12, 20, sleeve[0]); g.set(12, 21, sleeve[0]); g.set(13, 21, sleeve[0]); g.set(14, 21, skin);
+      if (prop === 'flask') {
+        g.set(14, 15, L.glass); g.set(14, 16, L.glassIn); g.set(14, 17, L.glassIn);
+        g.rect(13, 18, 3, 1, L.glassIn); g.rect(12, 19, 5, 2, L.broth); g.set(12, 19, L.glass); g.set(16, 19, L.glass); g.rect(12, 20, 5, 1, L.glass);
+      } else if (prop === 'clipboard') {
+        g.rect(12, 15, 4, 6, P.wood); g.rect(13, 16, 3, 4, P.paper); g.set(14, 15, L.steelLit);
+      }
+    }
+    drawHead(g, spec, 0, breath, blink);
+    return outline(g);
+  }
+
   function standing(spec, frame) {
+    if (spec.dress === 'modern') return standingModern(spec, frame);
     const g = new Buf(18, 38);
     const seed = spec.seed || 0;
     const blink = (frame + seed * 7) % 37 === 0;
@@ -892,6 +1151,7 @@ var PixelArt = (function () {
       }
     }
     if (spec.sash && !outer) { const [s] = cl(spec.sash); span(24, 4, 19, s); }
+    if (spec.dress === 'modern' && spec.tie) { const t = cl(spec.tie); for (let y = 20; y <= 25; y++) { g.set(11, y, t[0]); g.set(12, y, t[1]); } }
     // neck and face
     span(17, 10, 13, skinShade); span(18, 10, 13, skinShade);
     span(7, 9, 14, skin); for (let y = 8; y <= 15; y++) span(y, 8, 15, skin);
@@ -937,6 +1197,8 @@ var PixelArt = (function () {
         const hl = mixRGB(hair, [200, 180, 150], 0.25);
         [[10, 4], [13, 5], [9, 6], [12, 6], [15, 7], [8, 7], [11, 5]].forEach(([x, y]) => g.set(x, y, hl));
       }
+      if (spec.hairStyle === 'bob') { for (let y = 8; y <= 16; y++) { g.set(7, y, hair); g.set(16, y, hair); if (y >= 9 && y <= 15) { g.set(6, y, hair); g.set(17, y, hair); } } span(4, 9, 14, hair); span(8, 8, 10, hair); }
+      if (spec.hairStyle === 'bun') { span(3, 10, 13, hair); span(2, 11, 12, hair); span(4, 9, 14, hair); }
     }
     return outline(g);
   }

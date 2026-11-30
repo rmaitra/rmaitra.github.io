@@ -36,10 +36,13 @@ var PixelMap = (function () {
   ];
   const DOT = ['.#.', '#w#', '.#.'];
 
+  // map-data.json sits next to this script, so pages in other folders (textbooks/) can load it too
+  const DATA_URL = typeof document !== 'undefined' && document.currentScript && document.currentScript.src
+    ? new URL('map-data.json', document.currentScript.src).href : 'map-data.json';
   let dataPromise = null;
   function loadData() {
     if (!dataPromise) {
-      dataPromise = fetch('map-data.json').then((r) => {
+      dataPromise = fetch(DATA_URL).then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(decode);
