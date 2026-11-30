@@ -36,6 +36,7 @@ Suggested build order: **Geometry → Trigonometry → Calculus → Physics** (P
   - Dorothy Vaughan and Mary Jackson (with Katherine Johnson)
   - Maryam Mirzakhani
 - **Character generator:** add women's clothing, hairstyles and head coverings researched per period and place. Examples: the Greek chiton and himation as women wore them; Abbasid-era dress; Renaissance, 18th- and 19th-century European dress; 1960s office clothes at NASA. Then the learner and background casts can be female in any lesson.
+- **Done (2026-11-30):** lesson 32 (Galileo) has a female learner and features Maria Celeste; the generator has `gown`, `coif` and `veil`.
 - **Existing lessons:** consider making the learner female in one of the two built lessons (8 Eratosthenes, 16 al-Khwarizmi) once the generator supports it. Both currently have only male characters.
 
 

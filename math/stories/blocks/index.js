@@ -24,10 +24,12 @@ import { derive } from './derive.js';
 import { widget } from './widget.js';
 import { problem, application } from './problem.js';
 import { check, dialogue } from './choice.js';
+import { experiment } from './experiment.js';
 
 // Step type name (as written in a lesson's "type") → its module's definition
 export const BLOCKS = {
   scene, picture, person,
   heading, text, quote, thenNow, note, meanwhile, list,
-  derive, widget, problem, application, check, dialogue
+  derive, widget, problem, application, check, dialogue,
+  experiment
 };

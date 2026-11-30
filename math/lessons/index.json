@@ -72,7 +72,7 @@
     {"id": "logarithms", "order": 29, "act": "revolution", "year": "1614", "place": "Edinburgh", "title": "Multiplication into addition", "people": ["Napier", "Briggs"], "strands": ["number", "algebra"]},
     {"id": "coordinates", "order": 30, "act": "revolution", "year": "1637", "place": "Leiden", "title": "Pictures of equations", "people": ["Descartes", "Fermat"], "strands": ["algebra", "geometry"]},
     {"id": "refraction", "order": 31, "act": "revolution", "year": "984–1662", "place": "Baghdad → Toulouse", "title": "Bending light", "people": ["Ibn Sahl", "Snell", "Fermat"], "strands": ["physics", "trig"]},
-    {"id": "galileo", "order": 32, "act": "revolution", "year": "1604–1638", "place": "Padua", "title": "Two new sciences", "people": ["Galileo"], "strands": ["physics", "algebra"]},
+    {"id": "galileo", "order": 32, "act": "revolution", "year": "1604–1638", "place": "Padua", "title": "Two new sciences", "people": ["Galileo"], "strands": ["physics", "algebra"], "built": true},
     {"id": "points", "order": 33, "act": "revolution", "year": "1654", "place": "Paris", "title": "The unfinished game", "people": ["Pascal", "Fermat"], "strands": ["probability"]},
     {"id": "pendulum", "order": 34, "act": "revolution", "year": "1656–1678", "place": "The Hague & London", "title": "Springs and swings", "people": ["Huygens", "Hooke"], "strands": ["physics", "algebra"]},
     {"id": "calculus", "order": 35, "act": "revolution", "year": "1665–1712", "place": "Cambridge & Paris", "title": "The race for calculus", "people": ["Newton", "Leibniz"], "strands": ["calculus"]},

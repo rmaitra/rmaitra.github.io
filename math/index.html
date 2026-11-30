@@ -585,6 +585,47 @@
     .w-controls { margin-top: 12px; }
     /* A level beam on a central post, with a pan hanging from each end */
     .w-note { color: var(--text-tertiary); font-size: 0.8rem; margin-top: 8px; }
+    /* experiment steps (stories/blocks/experiment.js) and their apparatus */
+    .st-experiment { background: var(--bg-secondary); border: 1px solid #2a3a4e; border-radius: 14px; padding: 18px 20px; }
+    .xp-title { margin: 4px 0 6px; font-size: 1.1rem; }
+    .xp-text { color: var(--text-secondary); line-height: 1.6; margin: 0 0 14px; }
+    .xp-readings { margin-top: 14px; }
+    .xp-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+    .xp-table th { text-align: left; font-weight: 600; color: var(--text-secondary); border-bottom: 1px solid var(--border-primary); padding: 6px 8px; }
+    .xp-unit { display: block; font-weight: 400; font-size: 0.75rem; color: var(--text-tertiary); }
+    .xp-table td { padding: 6px 8px; border-bottom: 1px solid #16181b; }
+    .xp-empty td { color: var(--text-tertiary); font-style: italic; }
+    .xp-new { animation: xpIn 0.6s ease; }
+    @keyframes xpIn { from { background: rgba(74, 158, 255, 0.25); } to { background: transparent; } }
+    .xp-source { margin-top: 12px; font-size: 0.82rem; color: var(--text-tertiary); }
+    .rp-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rp-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rp-choices .calc-key.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+    .rp-pick { color: var(--text-tertiary); font-size: 0.85rem; }
+    .rp-controls .primary { margin-left: auto; }
+    .rp, .te { max-width: 520px; }
+    .rp-floor { fill: #2a1c14; }
+    .rp-leg { stroke: #6a4a30; stroke-width: 3; }
+    .rp-board { stroke: #8a6236; stroke-width: 7; stroke-linecap: round; }
+    .rp-groove { stroke: #d8b47a; stroke-width: 2.5; stroke-linecap: round; }
+    .rp-mark { stroke: #e0d4b4; stroke-width: 1; }
+    .rp-label { fill: var(--text-tertiary); font-size: 10px; }
+    .rp-gate { fill: #c8643a; }
+    .rp-vessel { fill: #4a3a2a; stroke: #8a6e4a; }
+    .rp-water, .rp-fill { fill: #5a8ab4; }
+    .rp-pipe { stroke: #b88c5e; stroke-width: 3; }
+    .rp-jet { stroke: #8ab8e0; stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0; }
+    .rp-jet.on { opacity: 1; animation: rpJet 0.3s linear infinite; }
+    @keyframes rpJet { to { stroke-dashoffset: -6; } }
+    .rp-stool { fill: #6a4a30; }
+    .rp-glass { fill: none; stroke: #cfe0e4; stroke-width: 1.2; }
+    .rp-ball { fill: #c89a3a; stroke: #6a4a1e; }
+    .rp-read { fill: #ffd27a; font-size: 12px; font-weight: 600; }
+    .te-table { fill: #8a6236; }
+    .te-trail { fill: none; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .te-trail-0 { stroke: #82aaff; } .te-trail-1 { stroke: #c792ea; } .te-trail-2 { stroke: #89ddff; } .te-trail-3 { stroke: #ffcb6b; }
+    .te-land { stroke: #ffd27a; stroke-width: 2; }
+    .te-dist { fill: #ffd27a; }
     /* sun rays (Eratosthenes) */
     .sr { max-width: 400px; }
     .sr-earth { fill: #5a4a30; stroke: #b0986a; stroke-width: 2; }

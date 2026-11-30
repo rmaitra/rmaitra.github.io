@@ -92,8 +92,8 @@ python3 -m http.server 8000                                          # then open
 ## 5. What to tackle next (suggested order)
 
 1. **Commit today's work** (§2).
-2. **Female characters.** Add women's clothing, hair and head coverings to the generator, researched per period (Greek, Abbasid first). Then make the learner female in one of the built lessons. Small, similar in size to the Greek-dress work.
-3. **Galileo (lesson 32), the first physics lesson.** It needs:
+2. **Female characters.** *(Partly done 2026-11-30: Renaissance gown, coif and nun's veil; Greek and Abbasid women's dress still to do.)* Add women's clothing, hair and head coverings to the generator, researched per period (Greek, Abbasid first). Then make the learner female in one of the built lessons. Small, similar in size to the Greek-dress work.
+3. ~~**Galileo (lesson 32)**~~ ✅ built 2026-11-30, with a female learner and Maria Celeste. It needed:
    - the `experiment` step: a simulated ramp with a water clock and noisy readings, where you find the 1 : 3 : 5 : 7 pattern;
    - the `quantity` check (units);
    - a projectile diagram;

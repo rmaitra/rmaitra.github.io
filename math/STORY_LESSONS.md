@@ -2,7 +2,7 @@
 
 The proposed lessons for the **Stories** tab. The format (story arc, block types, data model) is in [`STORIES.md`](STORIES.md). This file covers *what* each lesson teaches and *where the history comes from*.
 
-Status: **proposal**. Nothing is built.
+Status: **proposal**, with lessons 8, 16 and 32 built.
 
 ---
 
@@ -509,7 +509,7 @@ Lessons are in chronological order within six Acts. Physics lessons are marked *
   - Wikipedia: [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) · [Ibn Sahl](https://en.wikipedia.org/wiki/Ibn_Sahl) · [Fermat's principle](https://en.wikipedia.org/wiki/Fermat%27s_principle) · [Total internal reflection](https://en.wikipedia.org/wiki/Total_internal_reflection) · [Rainbow](https://en.wikipedia.org/wiki/Rainbow)
   - MacTutor: [Snell](https://mathshistory.st-andrews.ac.uk/Biographies/Snell/)
 
-### 32. Two new sciences *(physics)* — Padua and Arcetri, 1604–1638
+### 32. Two new sciences *(physics)* — Padua and Arcetri, 1604–1638 ✅ *(built)*
 - **People:** Galileo Galilei (1564–1642); Simon Stevin (*meanwhile*).
 - **Physics:**
   - Falling bodies speed up uniformly.
@@ -521,6 +521,7 @@ Lessons are in chronological order within six Acts. Physics lessons are marked *
 - **Echoes today:** basketball arcs, water fountains, long jump; why 45° gives the longest throw (ignoring air); braking distance grows with the square of speed.
 - **Legend check:** the Leaning Tower drop comes from his secretary Vincenzo Viviani's biography (written 1654) and may never have happened. Stevin and Jan de Groot really did drop lead balls from a church tower in Delft in 1586.
 - **Practice:** Physics · Kinematics *(roadmap)*; Algebra · Conic Sections (Parabola).
+- **As built (2026-11-30):** the learner is a fictional young woman in Galileo's Padua workshop; Maria Celeste appears in the Arcetri part (person card, facts from Wikipedia). Experiments: the water clock (*Discorsi* pp. 178–179, simulated readings) and the table edge (folio 116v, Galileo's own readings: H 300/600/800/1000 → D 800/1172/1328/1500 punti, from Breiland 2022, *Eur. J. Phys.* 43, 065004). Folio 107v distances 33, 130, 298, 526, 824, 1192, 1620, 2104 (Drake's reading, via the *Irish Times*). Echoes: Highway Code braking 14 m at 30 mph → 55 m at 60 mph; a 3.0 s well; Apollo 15's hammer and feather (about 1.6 m, NASA SP-289). All Crew quotes checked word for word against archive.org `dialoguesconcern00galiuoft`.
 - **Sources:**
   - Galileo, G. (1638). *Discorsi e dimostrazioni matematiche intorno a due nuove scienze*, tr. H. Crew & A. de Salvio (1914), *Dialogues Concerning Two New Sciences* (*PD*). Drake, S. & MacLachlan, J. (1975). "Galileo's Discovery of the Parabolic Trajectory." *Scientific American* 232(3), 102–110.
   - Wikipedia: [Two New Sciences](https://en.wikipedia.org/wiki/Two_New_Sciences) · [Galileo Galilei](https://en.wikipedia.org/wiki/Galileo_Galilei) · [Galileo's Leaning Tower of Pisa experiment](https://en.wikipedia.org/wiki/Galileo%27s_Leaning_Tower_of_Pisa_experiment) · [Projectile motion](https://en.wikipedia.org/wiki/Projectile_motion) · [Inclined plane](https://en.wikipedia.org/wiki/Inclined_plane)

@@ -1,0 +1,311 @@
+{
+  "id": "galileo",
+  "subtitle": "Galileo, the ramp and the parabola",
+  "role": "a young woman who helps in the workshop of Galileo's house in Padua",
+  "goals": [
+    "Explain how a gentle slope and a water clock let Galileo time a fall",
+    "Find the *odd-number rule* (1 : 3 : 5 : 7) in real measurements, and show why distance grows with the *square* of the time",
+    "Predict where a ball launched sideways lands, using the *semi-parabola*"
+  ],
+  "practiceLinks": [
+    {"subject": "algebra", "topic": "conicSections", "type": 2, "label": "Algebra · Parabola Properties"},
+    {"subject": "arithmetic", "topic": "exponentsRoots", "type": 1, "label": "Arithmetic · Square or Cube Root"}
+  ],
+  "sources": [
+    {"title": "Galileo (1638). Dialogues Concerning Two New Sciences, tr. H. Crew and A. de Salvio (1914), pp. 63, 161, 174–179, 245 (public domain, Internet Archive)", "url": "https://archive.org/details/dialoguesconcern00galiuoft"},
+    {"title": "Breiland, W. G. (2022). Role of resistance forces in Galileo's experiments. European Journal of Physics 43, 065004 (open access; folio 116v data)", "url": "https://doi.org/10.1088/1361-6404/ac93c6"},
+    {"title": "Drake, S. (1990). Galileo: Pioneer Scientist. University of Toronto Press (the folio 107v and 116v measurements)"},
+    {"title": "The Irish Times: Galileo gets balls rolling and squares his theory (the folio 107v figures)", "url": "https://www.irishtimes.com/news/science/galileo-gets-balls-rolling-and-squares-his-theory-1.962598"},
+    {"title": "NASA: The Apollo 15 Hammer-Feather Drop", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html"},
+    {"title": "The Highway Code: typical stopping distances (GOV.UK)", "url": "https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158"},
+    {"title": "Wikipedia: Two New Sciences", "url": "https://en.wikipedia.org/wiki/Two_New_Sciences"},
+    {"title": "Wikipedia: Galileo Galilei", "url": "https://en.wikipedia.org/wiki/Galileo_Galilei"},
+    {"title": "Wikipedia: Maria Celeste", "url": "https://en.wikipedia.org/wiki/Maria_Celeste"},
+    {"title": "Wikipedia: Galileo's Leaning Tower of Pisa experiment", "url": "https://en.wikipedia.org/wiki/Galileo%27s_Leaning_Tower_of_Pisa_experiment"},
+    {"title": "MacTutor: Galileo Galilei", "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Galileo/"}
+  ],
+  "characters": {
+    "galileo": {"skin": "light", "hair": "auburn", "beard": "full", "beardColor": "auburn", "headwear": "none", "dress": "robe", "robe": "black", "collar": "white", "prop": "none", "seed": 3, "note": "A pixel figure, not a likeness. He is drawn at about forty, bearded, in a scholar's black gown with a plain white collar."},
+    "galileoOld": {"skin": "light", "hair": "white", "beard": "full", "beardColor": "white", "headwear": "cap", "headwearColor": "black", "dress": "robe", "robe": "black", "collar": "white", "prop": "none", "seed": 5, "note": "A pixel figure, not a likeness. In old age, as Justus Sustermans painted him at Arcetri, he wore a full white beard."},
+    "you": {"skin": "light", "hair": "brown", "beard": "none", "headwear": "coif", "dress": "gown", "robe": "madder", "bodice": "brown", "apron": "cream", "prop": "none", "seed": 1},
+    "celeste": {"skin": "light", "hair": "brown", "beard": "none", "headwear": "veil", "dress": "robe", "robe": "brown", "prop": "none", "seed": 2, "note": "A pixel figure, not a likeness: no portrait of her survives. Poor Clares wore a plain habit with a black veil over a white wimple."}
+  },
+  "steps": [
+    {
+      "type": "scene",
+      "year": "c. 1604",
+      "place": "Padua",
+      "picture": {"sky": "morning", "layers": [{"kit": "stucco", "y1": 92, "beams": true}, {"kit": "casement", "x": 214, "y": 20, "w": 44, "h": 36}, {"kit": "cotto", "y": 92}, {"kit": "waterClock", "x": 30, "top": 34, "base": 104}, {"kit": "groove", "x0": 58, "y0": 64, "x1": 196, "y1": 92, "floor": 104, "period": 3.2}, {"kit": "table", "x": 236, "w": 46, "top": 86, "base": 106}, {"kit": "balance", "x": 258, "base": 86}, {"kit": "beam", "x": 214, "y": 56, "w": 30, "y1": 120, "slope": -0.6, "strength": 0.12, "over": true}], "cast": [{"who": "you", "x": 50, "y": 114, "pose": "stand", "face": "right"}, {"who": "galileo", "x": 214, "y": 116, "pose": "stand", "face": "left"}], "caption": "The workshop in Galileo's house in Padua (a reconstruction). A long board on trestles has a groove cut in its edge; a bronze ball rolls down it. On the left, the water clock: a vessel on a stand with a thin jet into a glass. On the table, the balance for weighing the water.", "sources": [{"title": "Two New Sciences, Third Day", "url": "https://archive.org/details/dialoguesconcern00galiuoft"}]},
+      "map": {"center": [11.3, 44.6], "span": 5.5, "from": {"center": [12, 43], "span": 16}, "pins": [{"at": [11.8768, 45.4064], "label": "Padua"}], "places": [{"at": [12.3155, 45.4408], "label": "Venice"}, {"at": [10.4017, 43.7228], "label": "Pisa", "side": "left"}, {"at": [11.2558, 43.7696], "label": "Florence"}], "labels": [{"at": [13.2, 44.4], "text": "Adriatic", "kind": "sea"}], "caption": "Padua belongs to the Republic of Venice, about 40 km inland from the lagoon. Galileo was born in Pisa and spent his last years near Florence.", "today": {"label": "Padua today on OpenStreetMap", "url": "https://www.openstreetmap.org/#map=13/45.4064/11.8768"}},
+      "text": "Padua, in the Republic of Venice. In his house, the professor of mathematics has turned a room into a workshop. A long wooden board runs across it on trestles, one end propped up. Beside the raised end, a copper vessel of water stands on a tall stand. You keep the workshop in order, copy out tables, and today you will weigh water."
+    },
+    {
+      "type": "note",
+      "label": "About you",
+      "text": "You are a fictional character. Everything about the apparatus, the numbers and the people around you comes from the sources listed at the end; your place in the workshop is invented."
+    },
+    {
+      "type": "person",
+      "name": "Galileo Galilei",
+      "dates": "1564–1642",
+      "place": "Born in Pisa",
+      "character": "galileo",
+      "bio": "Teaches mathematics at the University of Padua from 1592 to 1610: geometry, mechanics and astronomy. He also sells a calculating instrument of his own design, a 'compass'; his instrument maker, Marc'Antonio Mazzoleni, makes more than a hundred of them. The telescope, Jupiter's moons and the trial in Rome are all still ahead of him."
+    },
+    {
+      "type": "heading",
+      "text": "Does heavier fall faster?"
+    },
+    {
+      "type": "text",
+      "text": "For nearly two thousand years, students have learned from Aristotle that heavy things fall faster than light ones, in proportion to their weight: a stone twice as heavy should fall twice as fast. Galileo thinks this is wrong, and he has an argument that needs no experiment at all."
+    },
+    {
+      "type": "quote",
+      "text": "If then we take two bodies whose natural speeds are different, it is clear that on uniting the two, the more rapid one will be partly retarded by the slower, and the slower will be somewhat hastened by the swifter. … But if this is true, and if a large stone moves with a speed of, say, eight while a smaller moves with a speed of four, then when they are united, the system will move with a speed less than eight; but the two stones when tied together make a stone larger than that which before moved with a speed of eight.",
+      "cite": "Salviati, in Galileo's Two New Sciences (1638), First Day, tr. Crew and de Salvio (1914), p. 63"
+    },
+    {
+      "type": "check",
+      "prompt": "Tie a fast stone (speed 8) to a slow one (speed 4). Why is Aristotle's rule now in trouble?",
+      "options": ["It predicts the pair falls slower than 8 (the slow stone holds the fast one back) and also faster than 8 (together they are heavier).", "The rope adds weight, so the pair simply falls faster than 8.", "Tied or not, the stones fall separately, so nothing changes."],
+      "answer": 0,
+      "why": "The same rule gives two opposite answers, so it can't be right. The way out is that weight doesn't set the speed of fall: heavy and light fall together."
+    },
+    {
+      "type": "note",
+      "label": "Legend or history?",
+      "text": "The famous drop of two balls from the Leaning Tower of Pisa comes from a biography by Galileo's last pupil, Vincenzo Viviani, written in 1654 and published in 1717. Galileo himself never describes it, and most historians think it was a thought experiment. Stillman Drake is the notable exception: he argued it happened, as a demonstration for students."
+    },
+    {
+      "type": "meanwhile",
+      "place": "Delft, 1586",
+      "text": "Simon Stevin and Jan Cornets de Groot (the father of the jurist Hugo Grotius) dropped two lead balls, one ten times heavier than the other, from about 30 feet. They landed together. Stevin reported it in his book on statics, *De Beghinselen der Weeghconst*."
+    },
+    {
+      "type": "heading",
+      "text": "Slowing a fall down"
+    },
+    {
+      "type": "text",
+      "text": "Showing that heavy and light fall together is one thing. Finding *how* a falling body speeds up is much harder: a stone dropped from a tower lands in a couple of heartbeats, and no clock of 1604 can split a second. Galileo's trick is to let a ball roll down a gentle slope. It speeds up in the same way as a free fall, only more slowly: slowly enough to time."
+    },
+    {
+      "type": "dialogue",
+      "title": "At the groove (dramatised)",
+      "speakers": {"g": {"name": "Galileo", "character": "galileo"}, "y": {"name": "You", "character": "you"}},
+      "practice": "y",
+      "lines": [{"narration": "Galileo runs a finger along the groove, then lets the ball go. It rattles down the whole board in a few seconds."}, {"s": "g", "text": "Too quick to count on fingers. How shall we measure a time as short as that?"}, {"s": "y", "text": "Let water run from the vessel while the ball rolls, then weigh it. Twice the water means twice the time.", "wrong": ["Count the strokes of the church bell.", "Watch how far the sun's patch of light moves across the floor."]}, {"s": "g", "text": "Yes: a steady jet gives equal water in equal times. And how do we learn the rule by which it speeds up?"}, {"s": "y", "text": "Let it run different distances (a quarter, a half, the whole groove) and compare the water each time.", "wrong": ["Run it once, the whole length, very carefully.", "Use a heavier ball, so it rolls more steadily."]}, {"s": "g", "text": "Then fill the vessel, and we begin."}]
+    },
+    {
+      "type": "quote",
+      "text": "A piece of wooden moulding or scantling, about 12 cubits long, half a cubit wide, and three finger-breadths thick, was taken; on its edge was cut a channel a little more than one finger in breadth; having made this groove very straight, smooth, and polished, and having lined it with parchment, also as smooth and polished as possible, we rolled along it a hard, smooth, and very round bronze ball.",
+      "cite": "Salviati, in Two New Sciences, Third Day, tr. Crew and de Salvio (1914), p. 178"
+    },
+    {
+      "type": "quote",
+      "text": "For the measurement of time, we employed a large vessel of water placed in an elevated position; to the bottom of this vessel was soldered a pipe of small diameter giving a thin jet of water, which we collected in a small glass during the time of each descent … the water thus collected was weighed, after each descent, on a very accurate balance; the differences and ratios of these weights gave us the differences and ratios of the times.",
+      "cite": "Salviati, in Two New Sciences, Third Day, tr. Crew and de Salvio (1914), p. 179"
+    },
+    {
+      "type": "experiment",
+      "title": "The groove and the water clock",
+      "text": "Let the ball run a quarter, a half, three quarters and the whole length of the groove. Each time, the jet fills the glass while the ball rolls, and you weigh the water: more water, longer time.",
+      "apparatus": "ramp",
+      "columns": [{"key": "f", "label": "Distance rolled"}, {"key": "w", "label": "Water collected", "unit": "grains"}],
+      "source": "*Two New Sciences* (1638), Third Day, pp. 178–179. Galileo gives no table of weights, so these readings are simulated: a real ball rolling on a slope of 1 in 12, with about 1% scatter in each weighing."
+    },
+    {
+      "type": "problem",
+      "id": "quarter",
+      "prompt": "From your readings: the quarter-length run took what fraction of the time of the whole groove? Divide its water by the whole groove's water.",
+      "fields": [{"id": "r", "label": "fraction of the time"}],
+      "check": "number",
+      "answer": {"r": 0.5},
+      "tol": 0.06,
+      "hints": ["Water measures time. Take the water for ¼ of the groove and divide it by the water for the whole groove.", "With about 490 grains for the whole groove, the quarter run gives roughly 245."],
+      "mistakes": [{"value": 0.25, "say": "That's the fraction of the *distance*. The question is about time: compare the water."}, {"value": 2, "say": "That's the whole groove divided by the quarter. Put the quarter's water on top."}],
+      "solution": ["About \\(245 \\div 490 = 0.5\\): a quarter of the distance takes *half* the time.", "So twice the time takes four times the distance."]
+    },
+    {
+      "type": "quote",
+      "text": "… we now rolled the ball only one-quarter the length of the channel; and having measured the time of its descent, we found it precisely one-half of the former. … in such experiments, repeated a full hundred times, we always found that the spaces traversed were to each other as the squares of the times, and this was true for all inclinations of the plane.",
+      "cite": "Salviati, in Two New Sciences, Third Day, tr. Crew and de Salvio (1914), p. 179"
+    },
+    {
+      "type": "heading",
+      "text": "Beat by beat"
+    },
+    {
+      "type": "text",
+      "text": "A page of Galileo's working notes, now in the National Central Library in Florence (Ms. Gal. 72, folio 107v), records another run on a longer, gentler groove. The ball's distance from the start is written down after each of eight equal beats of time, in *punti*, Galileo's small unit of length (about 0.94 mm)."
+    },
+    {
+      "type": "list",
+      "title": "Folio 107v: distance from the start after each beat (punti)",
+      "items": [{"then": "after 1 beat", "now": "33"}, {"then": "after 2 beats", "now": "130"}, {"then": "after 3 beats", "now": "298"}, {"then": "after 4 beats", "now": "526"}, {"then": "after 5 beats", "now": "824"}, {"then": "after 6 beats", "now": "1192"}, {"then": "after 7 beats", "now": "1620"}, {"then": "after 8 beats", "now": "2104"}]
+    },
+    {
+      "type": "note",
+      "label": "Legend or history?",
+      "text": "How did Galileo make his beats equal? The page doesn't say. Stillman Drake suggested he kept time the way a musician does, by a steady beat; Galileo's father, Vincenzo, was a lutenist and music theorist. Other historians are not convinced. Either way, the numbers on the page are his."
+    },
+    {
+      "type": "problem",
+      "id": "squares",
+      "prompt": "Divide each of the first four distances (33, 130, 298, 526) by 33, and round to the nearest whole number. Which numbers do you get?",
+      "fields": [{"id": "s", "label": "four numbers"}],
+      "check": "set",
+      "answer": {"s": [1, 4, 9, 16]},
+      "hints": ["\\(130 \\div 33\\) is a little under 4.", "\\(298 \\div 33 \\approx 9.03\\) and \\(526 \\div 33 \\approx 15.9\\)."],
+      "mistakes": [{"value": [1, 2, 3, 4], "say": "Those are the beat numbers. That would mean a steady speed, but the distances grow much faster. Divide each distance by 33."}],
+      "solution": ["\\(33 \\div 33 = 1\\), \\(130 \\div 33 \\approx 3.9\\), \\(298 \\div 33 \\approx 9.0\\), \\(526 \\div 33 \\approx 15.9\\).", "Rounded: 1, 4, 9, 16, the squares of 1, 2, 3, 4."]
+    },
+    {
+      "type": "problem",
+      "id": "odds",
+      "prompt": "Now the distance covered *during* each beat: the first beat 33, the second \\(130 - 33 = 97\\), the third 168, the fourth 228. Divide each by 33 and round. What do you get?",
+      "fields": [{"id": "s", "label": "four numbers"}],
+      "check": "set",
+      "answer": {"s": [1, 3, 5, 7]},
+      "hints": ["\\(97 \\div 33\\) is just under 3."],
+      "mistakes": [{"value": [1, 4, 9, 16], "say": "Those are the totals after each beat. Here, use the distance covered in each beat on its own."}],
+      "solution": ["\\(33, 97, 168, 228\\) divided by 33 are about \\(1, 2.9, 5.1, 6.9\\).", "Rounded: 1, 3, 5, 7, the odd numbers."]
+    },
+    {
+      "type": "quote",
+      "text": "… if we take any equal intervals of time whatever, counting from the beginning of the motion … these spaces will bear to one another the same ratio as the series of odd numbers, 1, 3, 5, 7.",
+      "cite": "Two New Sciences, Third Day, Theorem II, Corollary I, tr. Crew and de Salvio (1914), p. 175"
+    },
+    {
+      "type": "heading",
+      "text": "Why it must be so"
+    },
+    {
+      "type": "quote",
+      "text": "… we may picture to our mind a motion as uniformly and continuously accelerated when, during any equal intervals of time whatever, equal increments of speed are given to it.",
+      "cite": "Two New Sciences, Third Day, tr. Crew and de Salvio (1914), p. 161"
+    },
+    {
+      "type": "derive",
+      "lines": [{"math": "v = k\\,t", "why": "equal increments of speed in equal times: the speed grows in step with the time"}, {"math": "\\bar v = \\tfrac{1}{2}\\,k\\,t", "why": "the speed rises steadily from 0 to \\(kt\\), so its average is halfway (the *mean speed rule* of the Oxford Calculators, lesson 21)"}, {"math": "d = \\bar v\\,t = \\tfrac{1}{2}\\,k\\,t^2", "why": "distance = average speed × time"}, {"math": "d_1 : d_2 : d_3 : d_4 = 1 : 4 : 9 : 16", "why": "put \\(t = 1, 2, 3, 4\\) beats: the distance grows with the *square* of the time"}, {"math": "n^2 - (n-1)^2 = 2n - 1", "why": "so the \\(n\\)th beat on its own adds \\(1, 3, 5, 7, \\dots\\): the odd numbers"}],
+      "notebook": {"title": "Falling from rest", "text": "Starting from rest and speeding up steadily, distance grows with the *square* of the time: \\(d = \\tfrac{1}{2} a t^2\\). In equal beats the distances covered go 1 : 3 : 5 : 7 : …"}
+    },
+    {
+      "type": "thenNow",
+      "then": "the spaces described … are to each other as the squares of the time-intervals",
+      "now": "\\(d = \\tfrac{1}{2}\\,a\\,t^2\\)",
+      "note": "Galileo wrote no formulas: he compared quantities in ratios, as Euclid did. In free fall \\(a = g = 9.81\\) m/s²; on his gentle groove \\(a\\) was far smaller."
+    },
+    {
+      "type": "problem",
+      "id": "fourbeats",
+      "prompt": "On a very gentle groove a ball rolls 1 *punto* in the first beat. How far has it gone after 4 beats, and how far does it roll in the 4th beat alone?",
+      "fields": [{"id": "total", "label": "after 4 beats", "unit": "punti"}, {"id": "fourth", "label": "in the 4th beat", "unit": "punti"}],
+      "check": "number",
+      "answer": {"total": 16, "fourth": 7},
+      "hints": ["After \\(n\\) beats the distance is \\(n^2\\) times the first beat's.", "The 4th beat alone is the 4-beat total minus the 3-beat total."],
+      "mistakes": [{"value": 4, "say": "That would be a steady speed: 1 punto every beat. The ball speeds up, so the total grows with the *square* of the time."}],
+      "solution": ["After 4 beats: \\(4^2 = 16\\) punti.", "After 3 beats: \\(3^2 = 9\\), so the 4th beat alone covers \\(16 - 9 = 7\\) punti, the fourth odd number."]
+    },
+    {
+      "type": "heading",
+      "text": "Off the edge of the table"
+    },
+    {
+      "type": "text",
+      "text": "Later notes show Galileo trying something new. He sets a short ramp on a table, lets the ball run down and off the edge, and marks where it hits the floor. On the ramp it gains speed. Once it leaves the table nothing pushes it sideways any more, so it keeps that sideways speed, while it drops just as a falling ball does. The table's height never changes, so every flight takes the same time to reach the floor."
+    },
+    {
+      "type": "quote",
+      "text": "A projectile which is carried by a uniform horizontal motion compounded with a naturally accelerated vertical motion describes a path which is a semi-parabola.",
+      "cite": "Two New Sciences, Fourth Day, Theorem I, tr. Crew and de Salvio (1914), p. 245"
+    },
+    {
+      "type": "text",
+      "text": "Steady sideways, square-of-time downwards: plot the two together and you get a *parabola*, one of the curves Apollonius found by slicing a cone around 200 BCE (lesson 9). Galileo shows that a thrown body traces one."
+    },
+    {
+      "type": "experiment",
+      "title": "Folio 116v: off the table",
+      "text": "Release the ball from four heights on the ramp. The table is 828 punti high (about 78 cm). Where does it land?",
+      "apparatus": "tableEdge",
+      "columns": [{"key": "H", "label": "Release height", "unit": "punti"}, {"key": "D", "label": "Landing distance", "unit": "punti from the foot of the table"}],
+      "source": "Galileo's notes, Ms. Gal. 72, folio 116v (National Central Library, Florence), as published by Stillman Drake and re-analysed by Breiland (2022). These are Galileo's own readings."
+    },
+    {
+      "type": "text",
+      "text": "How do you predict the distances? Run the groove's rule backwards. A ball that has rolled down a height \\(H\\) is moving at a speed that grows with \\(\\sqrt{H}\\): four times the height, twice the speed. The fall from the table always takes the same time, so the landing distance \\(D\\) grows with \\(\\sqrt{H}\\) as well. Galileo put it as a ratio: \\(D^2\\) is in proportion to \\(H\\)."
+    },
+    {
+      "type": "problem",
+      "id": "predict",
+      "prompt": "Galileo used his first flight (\\(H = 300\\), \\(D = 800\\) punti) to predict the others. Predict \\(D\\) for \\(H = 600\\) punti, as he did.",
+      "fields": [{"id": "D", "label": "landing distance", "unit": "punti"}],
+      "check": "quantity",
+      "answer": {"D": 1131},
+      "tol": 0.005,
+      "hints": ["Twice the height, so \\(D^2\\) is twice as big: \\(D^2 = 2 \\times 800^2\\).", "So \\(D = 800 \\times \\sqrt{2}\\). The calculator has a √ key."],
+      "mistakes": [{"value": 1600, "say": "Doubling the height doesn't double the distance. It doubles \\(D^2\\), so \\(D\\) grows by \\(\\sqrt{2} \\approx 1.414\\)."}, {"value": 1172, "say": "That's what he measured. First predict it from the 300-punti flight."}],
+      "solution": ["\\(D^2 \\propto H\\), and \\(H\\) doubles, so \\(D = 800 \\times \\sqrt{2} \\approx 1131\\) punti.", "That is exactly the prediction written on folio 116v."],
+      "calculator": true,
+      "calc": "800 × √2"
+    },
+    {
+      "type": "text",
+      "text": "The ball actually landed at 1172, about 3½% further than the prediction. The other heights came out as close (predicted 1306 and 1461, measured 1328 and 1500). Physicists still discuss why the real ball runs a little long; a 2022 study argues that air drag and rolling resistance in the groove can't be left out."
+    },
+    {
+      "type": "check",
+      "prompt": "The four flights start with different sideways speeds. Why do they all take the same time to reach the floor?",
+      "options": ["The fall depends only on the table's height; the sideways speed doesn't change how fast the ball drops.", "Faster balls are lighter, so they fall more slowly and it evens out.", "They don't: the faster ones take longer, because they travel further."],
+      "answer": 0,
+      "why": "Sideways and downward motion are independent. That is the heart of Galileo's parabola, and the reason he could split the problem in two."
+    },
+    {
+      "type": "scene",
+      "year": "1637",
+      "place": "Arcetri, near Florence",
+      "picture": {"sky": "dusk", "layers": [{"kit": "sky", "h": 84}, {"kit": "stars", "h": 34}, {"kit": "hills", "y": 74, "amp": 4, "tone": "far", "seed": 2}, {"kit": "florence", "x": 64, "base": 76}, {"kit": "hills", "y": 90, "amp": 5, "tone": "near", "seed": 4}, {"kit": "villa", "x": 150, "base": 104, "w": 96, "h": 26}, {"kit": "cypress", "trees": [[140, 104, 34], [252, 104, 30], [262, 106, 24], [24, 112, 26]]}, {"kit": "olive", "trees": [[100, 108], [116, 112], [276, 114]]}], "cast": [{"who": "galileoOld", "x": 126, "y": 114, "pose": "stand", "face": "right"}], "caption": "Il Gioiello, the villa at Arcetri where Galileo lived from 1631 until his death, with Florence's cathedral dome on the skyline below. A reconstruction: the real villa is built round a courtyard with a loggia of plain Tuscan columns.", "sources": [{"title": "Villa Il Gioiello", "url": "https://en.wikipedia.org/wiki/Villa_Il_Gioiello"}]},
+      "map": {"center": [8.4, 47.1], "span": 32, "pins": [{"at": [11.2556, 43.7505], "label": "Arcetri"}], "places": [{"at": [4.4975, 52.1601], "label": "Leiden", "side": "left"}, {"at": [12.4964, 41.9028], "label": "Rome"}, {"at": [11.8768, 45.4064], "label": "Padua"}], "caption": "The trial was in Rome in 1633. The book was printed in Leiden, in the Dutch Republic, beyond the Inquisition's reach.", "today": {"label": "Arcetri today on OpenStreetMap", "url": "https://www.openstreetmap.org/#map=14/43.7505/11.2556"}},
+      "text": "Thirty years on. In 1633 the Inquisition in Rome found Galileo \"vehemently suspect of heresy\" for teaching that the Earth moves round the Sun, and sentenced him to house arrest for life. He serves it here, at Il Gioiello, a rented villa in the hills above Florence. He is past seventy and his sight is failing (by 1638 he will be completely blind), and he is writing the book that holds his life's work on motion."
+    },
+    {
+      "type": "person",
+      "name": "Suor Maria Celeste",
+      "dates": "1600–1634",
+      "place": "Convent of San Matteo, Arcetri",
+      "character": "celeste",
+      "bio": "Galileo's eldest daughter, born Virginia. She entered the Poor Clares' convent of San Matteo at thirteen and took the veil in 1616, choosing the name Celeste in honour of the Virgin Mary and of her father's love of astronomy. She ran the convent's apothecary and its accounts, sent her father remedies, and there is evidence that she prepared the manuscripts of some of his books. The villa he rented adjoined her convent. After his trial she took on, with permission, the penance he had been given: the seven penitential psalms once a week. 124 of her letters to him survive; his replies are lost. She died on 2 April 1634, aged 33."
+    },
+    {
+      "type": "text",
+      "text": "No printer in Italy may publish him: the Inquisition has banned all his works, even ones not yet written. So in 1638 the *Discourses and Mathematical Demonstrations Relating to Two New Sciences* is printed in Leiden, in the Dutch Republic, by Lodewijk Elzevir. Like his earlier *Dialogue*, it is a conversation among three friends, Salviati, Sagredo and Simplicio, held over four days: the first new science is the strength of materials, the second is motion."
+    },
+    {
+      "type": "heading",
+      "text": "Echoes today"
+    },
+    {
+      "type": "application",
+      "field": "Everyday",
+      "title": "Braking distance",
+      "text": "Brake hard and a car slows steadily: Galileo's ball run backwards. So the distance it takes to stop grows with the *square* of the speed. The UK Highway Code gives a typical braking distance of 14 m at 30 mph.",
+      "problem": {"id": "braking", "prompt": "Predict the braking distance at 60 mph.", "fields": [{"id": "d", "label": "braking distance", "unit": "m"}], "check": "quantity", "answer": {"d": 56}, "tol": 0.03, "hints": ["Twice the speed. Distance grows with the square of the speed: \\(2^2 = 4\\)."], "mistakes": [{"value": 28, "say": "That just doubles it. At twice the speed the braking takes twice as long *and* the car covers ground twice as fast: four times the distance."}], "solution": ["Twice the speed gives \\(2^2 = 4\\) times the distance: \\(4 \\times 14 = 56\\) m.", "The Highway Code's chart says 55 m: the same rule, rounded."]}
+    },
+    {
+      "type": "application",
+      "field": "Science",
+      "title": "How deep is the well?",
+      "text": "Drop a stone down a well and count the seconds until the splash. Ignoring air, the stone falls \\(d = \\tfrac{1}{2} g t^2\\) with \\(g = 9.81\\) m/s². (The sound takes a moment to come back up, so the real depth is a little less.)",
+      "problem": {"id": "well", "prompt": "The splash comes 3.0 s after you let go. How far down is the water?", "fields": [{"id": "d", "label": "depth", "unit": "m"}], "check": "quantity", "answer": {"d": 44.1}, "hints": ["\\(d = \\tfrac{1}{2} \\times 9.81 \\times 3^2\\)."], "mistakes": [{"value": 88.3, "say": "You left out the ½: the *average* speed is half the final speed."}, {"value": 29.4, "say": "That's \\(g \\times t\\), the speed at the splash in m/s. The distance is \\(\\tfrac{1}{2} g t^2\\)."}], "solution": ["\\(d = \\tfrac{1}{2} \\times 9.81 \\times 9 \\approx 44.1\\) m."], "calculator": true, "calc": "0.5 × 9.81 × 3²"}
+    },
+    {
+      "type": "application",
+      "field": "Space",
+      "title": "A hammer and a feather on the Moon",
+      "text": "On 2 August 1971, at the end of the last Apollo 15 moonwalk, the astronaut David Scott held out a geological hammer and a falcon feather and let them go together. With no air to slow the feather, they hit the ground at the same moment, and Scott told the television audience it showed Galileo was right. NASA's report gives the drop as about 1.6 m. On the Moon, \\(g = 1.62\\) m/s².",
+      "problem": {"id": "moon", "prompt": "How long did the fall take?", "fields": [{"id": "t", "label": "time", "unit": "s"}], "check": "quantity", "answer": {"t": 1.405}, "hints": ["Turn \\(d = \\tfrac{1}{2} g t^2\\) round: \\(t = \\sqrt{2d \\div g}\\)."], "mistakes": [{"value": 1.975, "say": "That's \\(t^2\\). Take the square root."}, {"value": 0.988, "say": "That's \\(d \\div g\\). Use \\(t = \\sqrt{2d \\div g}\\)."}], "solution": ["\\(t = \\sqrt{2 \\times 1.6 \\div 1.62} = \\sqrt{1.98} \\approx 1.41\\) s.", "On Earth the same drop takes about 0.57 s: the Moon's weaker pull makes the fall nearly two and a half times slower."], "calculator": true, "calc": "√(2 × 1.6 ÷ 1.62)"}
+    }
+  ]
+}

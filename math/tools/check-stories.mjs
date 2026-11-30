@@ -8,7 +8,9 @@
 //   every `mistakes` value fails it (so the targeted feedback can actually show)
 // - quick-check answers are in range; dialogue speakers exist; each practice
 //   turn has 2 hand-written wrong options
-// - widgets exist in stories/widgets/; practice links point at real subjects/topics
+// - widgets and experiment apparatus exist in stories/widgets/; experiments have
+//   columns and a source; quantity answers have units; practice links point at
+//   real subjects/topics
 // - KaTeX \( \) delimiters and *term* markers are balanced in every string
 // - calculator problems have a `calc` line that the real calculator evaluates to the answer
 // - code/files.json (the Code tab's file list) matches the files on disk
@@ -103,7 +105,8 @@ function walkStrings(where, v) {
 function checkProblem(where, p) {
   if (!p.id) err(where, 'problem without id');
   if (!Array.isArray(p.fields) || !p.fields.length) { err(where, 'problem without fields'); return; }
-  if (!['number', 'set'].includes(p.check)) err(where, `unknown check "${p.check}"`);
+  if (!['number', 'set', 'quantity'].includes(p.check)) err(where, `unknown check "${p.check}"`);
+  if (p.check === 'quantity') for (const f of p.fields) if (!f.unit) err(where, `quantity field "${f.id}" has no unit`);
   const field = p.fields[0].id;
   const asInput = (v) => (Array.isArray(v) ? v.join(', ') : String(v));
   const values = {};
@@ -120,11 +123,11 @@ function checkProblem(where, p) {
   // Calculator problems: the worked `calc` line must evaluate to the answer
   if (p.calculator) {
     if (!p.calc) err(where, 'calculator problem without a "calc" line');
-    else if (p.check !== 'number') err(where, 'calculator is only supported on number problems');
+    else if (p.check === 'set') err(where, 'calculator is only supported on number and quantity problems');
     else {
       try {
         const v = calcEval(p.calc, null);
-        const want = p.answer[field], tol = p.tol != null ? p.tol : 1e-6;
+        const want = p.answer[field], tol = p.tol != null ? p.tol : p.check === 'quantity' ? 0.01 : 1e-6;
         if (Math.abs(v - want) > tol * Math.max(1, Math.abs(want))) err(where, `calc "${p.calc}" gives ${v}, not ${want}`);
       } catch (e) { err(where, `calc "${p.calc}" doesn't parse: ${e.message}`); }
     }
@@ -158,6 +161,12 @@ for (const [id, c] of Object.entries(data.content || {})) {
       if (!s.why) err(at, 'quick check without a "why"');
     }
     if (s.type === 'widget' && !widgetNames.includes(s.name)) err(at, `unknown widget ${s.name} (known: ${widgetNames.join(', ')})`);
+    if (s.type === 'experiment') {
+      if (!widgetNames.includes(s.apparatus)) err(at, `unknown apparatus ${s.apparatus} (known: ${widgetNames.join(', ')})`);
+      if (!(s.columns || []).length) err(at, 'experiment without columns for its readings');
+      if (!s.source) err(at, 'experiment without a "source" saying where the original is described');
+      if (!s.title) err(at, 'experiment without a title');
+    }
     if (s.type === 'dialogue') {
       for (const line of s.lines) {
         if (line.narration) continue;

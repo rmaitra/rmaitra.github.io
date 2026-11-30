@@ -25,8 +25,11 @@ function sameSet(got, want, tol) {
   return a.every((v, i) => near(v, b[i], tol));
 }
 // Returns { ok, message } for a problem step and the raw field values
+// `quantity` is a measured physical value: checked like `number`, but with a default
+// tolerance of 1% (relative), since real data is never exact. Its unit is shown
+// beside the field and not typed.
 export function checkAnswer(problem, values) {
-  const tol = problem.tol != null ? problem.tol : 1e-6;
+  const tol = problem.tol != null ? problem.tol : problem.check === 'quantity' ? 0.01 : 1e-6;
   const field = problem.fields[0].id;
   if (problem.check === 'set') {
     const got = parseList(values[field]);
@@ -35,7 +38,7 @@ export function checkAnswer(problem, values) {
     const m = (problem.mistakes || []).find((mk) => sameSet(got, mk.value, tol));
     return { ok: false, message: m ? m.say : 'Not quite. Check each answer in the equation, or take a hint.' };
   }
-  // 'number': every field must match
+  // 'number' and 'quantity': every field must match
   for (const f of problem.fields) {
     const v = parseNum(values[f.id]);
     if (isNaN(v)) return { ok: false, message: 'Enter a number (like 3, -2, 1.5 or 7/2).' };

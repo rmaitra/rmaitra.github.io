@@ -823,7 +823,171 @@ var PixelArt = (function () {
         }
         b.rect(x, ry, 1, rowH, L.filmEdge); b.rect(x + w - 1, ry, 1, rowH, L.filmEdge);
       });
+    },
+    // ----- Renaissance Italy (Galileo: a workshop in Padua, a villa at Arcetri) -----
+    // Warm lime plaster down to y1, stained and darker toward the corners; with
+    // `beams`, dark ceiling joists across the top
+    stucco(b, p) {
+      const y1 = p.y1 || 92;
+      for (let y = 0; y < y1; y++) for (let x = 0; x < b.w; x++) {
+        const stain = hash(x >> 3, y >> 3) > 0.82 ? 0.25 : 0;
+        const edge = Math.min(x, b.w - 1 - x) / 40;
+        const c = mixRGB(R.plaster, R.plasterLit, hash(x, y) * 0.4 + stain);
+        b.dither(x, y, R.plasterShade, c, Math.min(1, 0.45 + edge));
+      }
+      b.rect(0, y1 - 3, b.w, 3, R.plasterShade);
+      if (p.beams) {
+        b.rect(0, 0, b.w, 6, R.beamDark);
+        for (let x = 6; x < b.w; x += 26) { b.rect(x, 0, 7, 11, R.beam); b.rect(x, 0, 1, 11, R.beamLit); b.rect(x, 10, 7, 1, R.beamDark); }
+      }
+    },
+    // A square window with open green shutters; through it, the sky, tiled roofs, a
+    // bell tower and lead-covered domes (Padua's skyline: the Basilica of St Anthony)
+    casement(b, p, ctx) {
+      const { x, y, w, h } = p;
+      const sky = SKIES[ctx.sky] || SKIES.morning;
+      b.vgrad(x, y, w, h, sky.map(hx));
+      const hz = y + h - 10;
+      // domes and a campanile beyond the roofs
+      const dx = x + Math.round(w * 0.6);
+      b.rect(x + Math.round(w * 0.25), hz - 22, 4, 22, R.tower); b.rect(x + Math.round(w * 0.25) - 1, hz - 24, 6, 2, R.roofShade);
+      b.set(x + Math.round(w * 0.25) + 1, hz - 26, R.roofShade); b.set(x + Math.round(w * 0.25) + 2, hz - 26, R.roofShade);
+      [[dx, 6], [dx + 11, 5], [dx - 9, 4]].forEach(([cx, r]) => { b.ellipse(cx, hz - 6, r, r, R.lead, true); b.ellipse(cx - 1, hz - 7, r - 2, r - 2, R.leadLit, true); b.set(cx, hz - 6 - r - 1, R.leadLit); });
+      b.rect(dx - 14, hz - 6, 30, 6, R.tower);
+      for (let i = x; i < x + w; i++) {
+        const hgt = 3 + Math.floor(hash(i >> 3, 51) * 5);
+        for (let j = hz - hgt + 4; j < y + h; j++) b.set(i, j, (i >> 3) % 2 ? R.roof : R.roofShade);
+      }
+      // frame, mullion and sill
+      b.rect(x - 2, y - 2, w + 4, 2, R.beam); b.rect(x - 2, y + h, w + 4, 3, R.stone);
+      b.rect(x - 2, y, 2, h, R.beam); b.rect(x + w, y, 2, h, R.beam); b.rect(x + Math.floor(w / 2), y, 1, h, R.beam);
+      // shutters folded back against the wall
+      for (const sx of [x - 14, x + w + 2]) {
+        b.rect(sx, y - 1, 12, h + 1, R.shutter);
+        for (let j = y + 1; j < y + h; j += 3) b.rect(sx + 1, j, 10, 1, R.shutterDark);
+      }
+    },
+    // Terracotta tile floor in perspective
+    cotto(b, p) {
+      const y = p.y;
+      for (let j = y; j < b.h; j++) {
+        const depth = (j - y) / (b.h - y);
+        const size = 4 + depth * 8;
+        for (let i = 0; i < b.w; i++) {
+          const u = Math.floor((i - b.w / 2) / size), v = Math.floor((j - y) / (2 + depth * 4));
+          const grout = ((i - b.w / 2) % size + size) % size < 1 || (j - y) % Math.max(2, Math.round(2 + depth * 4)) === 0;
+          b.set(i, j, grout ? R.grout : (u + v) % 2 ? R.cotto : R.cottoAlt);
+        }
+      }
+    },
+    // A plain wooden table: top at `top`, legs to `base`
+    table(b, p) {
+      const { x, w, top, base } = p;
+      b.rect(x, top, w, 3, R.beam); b.rect(x, top, w, 1, R.beamLit);
+      b.rect(x + 2, top + 3, 2, base - top - 3, R.beamDark); b.rect(x + w - 4, top + 3, 2, base - top - 3, R.beamDark);
+    },
+    // Galileo's inclined plane: a long board on trestles from (x0, y0) down to (x1, y1),
+    // with the groove picked out; a bronze ball rolls down again and again, covering
+    // distances that grow with the square of the time
+    groove(b, p, ctx) {
+      const { x0, y0, x1, y1, floor = b.h - 8, period = 3 } = p;
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      for (const f of [0.08, 0.5, 0.92]) {
+        const lx = Math.round(x0 + (x1 - x0) * f), ly = Math.round(y0 + (y1 - y0) * f);
+        b.rect(lx - 1, ly + 2, 2, floor - ly - 2, R.beamDark);
+        b.rect(lx - 4, floor - 1, 8, 1, R.beamDark);
+      }
+      for (let s = 0; s <= len; s++) {
+        const i = Math.round(x0 + (x1 - x0) * s / len), j = Math.round(y0 + (y1 - y0) * s / len);
+        b.set(i, j, R.grooveLit); b.set(i, j + 1, R.beam); b.set(i, j + 2, R.beamDark);
+      }
+      const t = (ctx.t % period) / period;
+      const u = Math.min(1, (t / 0.8) ** 2);
+      const bx = Math.round(x0 + (x1 - x0) * u), by = Math.round(y0 + (y1 - y0) * u);
+      b.rect(bx - 1, by - 2, 3, 2, R.bronze); b.set(bx, by - 2, R.bronzeLit);
+    },
+    // A water clock: a copper vessel raised on a stand, with a thin jet from a pipe in
+    // its bottom into a small glass on a stool
+    waterClock(b, p, ctx) {
+      const { x, top, base } = p;
+      b.rect(x - 7, top + 8, 1, base - top - 8, R.beamDark); b.rect(x + 6, top + 8, 1, base - top - 8, R.beamDark);
+      b.rect(x - 8, top, 16, 8, R.copper); b.rect(x - 8, top, 16, 1, R.copperLit); b.rect(x - 7, top + 1, 14, 2, R.water);
+      b.rect(x, top + 8, 1, 2, R.copperLit);
+      const stool = base - 12;
+      b.rect(x - 4, stool, 9, 2, R.beam); b.rect(x - 3, stool + 2, 1, 10, R.beamDark); b.rect(x + 3, stool + 2, 1, 10, R.beamDark);
+      for (let j = top + 10; j < stool - 5; j++) if ((j + ctx.frame) % 3) b.set(x, j, R.jet);
+      b.rect(x - 2, stool - 5, 5, 5, R.glass); b.rect(x - 1, stool - 3, 3, 2, R.water);
+    },
+    // An equal-arm balance on a table, its beam rocking gently
+    balance(b, p, ctx) {
+      const { x, base } = p;
+      b.rect(x - 4, base - 1, 9, 1, R.brass); b.rect(x, base - 16, 1, 15, R.brass);
+      const tilt = Math.round(Math.sin(ctx.t * 1.5));
+      for (let i = -9; i <= 9; i++) b.set(x + i, base - 16 + Math.round(i * tilt / 9), R.brassLit);
+      for (const side of [-1, 1]) {
+        const px = x + side * 9, py = base - 16 + side * tilt;
+        b.rect(px, py, 1, 6, R.brass);
+        b.rect(px - 3, py + 6, 7, 1, R.brassLit); b.rect(px - 2, py + 7, 5, 1, R.brass);
+      }
+    },
+    // Rolling hills from a ridge line at y, filled down to the bottom; `tone` 'far'
+    // (hazy blue-green) or 'near' (green, with dithered fields)
+    hills(b, p, ctx) {
+      const { y, amp = 6, tone = 'far', seed = 1 } = p;
+      const dusk = ctx.sky === 'dusk' || ctx.sky === 'night';
+      const [c0, c1] = tone === 'far' ? (dusk ? [R.hillFarDusk, R.hillFarDusk2] : [R.hillFar, R.hillFar2]) : (dusk ? [R.hillNearDusk, R.hillNearDusk2] : [R.hillNear, R.hillNear2]);
+      for (let i = 0; i < b.w; i++) {
+        const ridge = Math.round(y + amp * Math.sin(i / 23 + seed) + amp * 0.5 * Math.sin(i / 9 + seed * 3));
+        for (let j = Math.max(0, ridge); j < b.h; j++) b.dither(i, j, c0, c1, tone === 'near' ? (hash(i >> 4, j >> 3) > 0.6 ? 0.7 : 0.25) : 0.35);
+      }
+    },
+    // Tall Tuscan cypresses: trees [[x, base, height], …]
+    cypress(b, p) {
+      for (const [x, base, hgt] of p.trees) {
+        for (let j = 0; j < hgt; j++) {
+          const r = Math.max(0, Math.round(Math.sin(Math.PI * Math.min(1, (j + 2) / hgt) * 0.9) * hgt / 9));
+          for (let i = -r; i <= r; i++) b.set(x + i, base - j, i > 0 ? R.cypressLit : R.cypress);
+        }
+        b.rect(x, base, 1, 2, R.beamDark);
+      }
+    },
+    // Olive trees, round and silvery: trees [[x, base], …]
+    olive(b, p) {
+      for (const [x, base] of p.trees) {
+        b.rect(x, base - 4, 1, 4, R.beamDark);
+        b.ellipse(x, base - 7, 5, 3, R.olive, false);
+        b.ellipse(x - 1, base - 8, 3, 2, R.oliveLit, true);
+      }
+    },
+    // A plain Tuscan villa: ochre walls, a low tiled roof, stone-framed windows with
+    // green shutters (lit at dusk), and a small loggia of columns at one end
+    villa(b, p, ctx) {
+      const { x, base, w = 90, h = 26 } = p;
+      const lit = ctx.sky === 'dusk' || ctx.sky === 'night';
+      b.rect(x, base - h, w, h, R.villa); b.rect(x, base - h, 2, h, R.villaShade); b.rect(x + w - 2, base - h, 2, h, R.villaLit);
+      for (let k = 0; k < 5; k++) b.rect(x - 2 + k, base - h - 5 + k, w + 4 - 2 * k, 1, k === 0 ? R.roofShade : R.roof);
+      const loggia = Math.round(w * 0.28);
+      b.rect(x + w - loggia, base - 12, loggia - 2, 12, R.villaShade);
+      for (let cx = x + w - loggia + 3; cx < x + w - 3; cx += 6) b.rect(cx, base - 12, 2, 12, R.stone);
+      for (let wx = x + 6; wx < x + w - loggia - 4; wx += 11) for (const wy of [base - h + 5, base - 12]) {
+        b.rect(wx - 1, wy - 1, 6, 8, R.stone);
+        b.rect(wx, wy, 4, 6, lit && hash(wx, wy) > 0.4 ? R.lamplit : R.window);
+        b.rect(wx - 3, wy, 2, 6, R.shutter); b.rect(wx + 5, wy, 2, 6, R.shutter);
+      }
+    },
+    // Florence on the skyline: roofs, the bell tower, Palazzo Vecchio's tower and the
+    // great ribbed dome of the cathedral
+    florence(b, p) {
+      const { x, base } = p;
+      for (let i = x - 40; i < x + 50; i++) { const hgt = 2 + Math.floor(hash(i >> 2, 61) * 4); b.rect(i, base - hgt, 1, hgt, R.cityFar); }
+      b.rect(x - 4, base - 12, 17, 12, R.cityFar);
+      b.ellipse(x + 4, base - 12, 7, 8, R.domeBrick, true);
+      for (const rx of [-4, 0, 4]) for (let j = 0; j < 7; j++) b.set(x + 4 + Math.round(rx * (1 - j / 8)), base - 13 - j, R.domeRib);
+      b.rect(x + 3, base - 23, 3, 3, R.domeRib);
+      b.rect(x + 16, base - 22, 3, 22, R.cityTower); b.rect(x + 15, base - 23, 5, 1, R.cityFar);
+      b.rect(x - 24, base - 20, 3, 20, R.cityTower); b.rect(x - 25, base - 21, 5, 2, R.cityFar);
     }
+
   };
   // Laboratory palette
   const L = {
@@ -839,15 +1003,35 @@ var PixelArt = (function () {
     lightbox: hx('#e8ecd8'), film: hx('#c4ccc0'), filmEdge: hx('#6a7068'), band: hx('#161a1c')
   };
 
+  // Renaissance Italy palette (Padua workshop, Arcetri)
+  const R = {
+    plaster: hx('#b8945e'), plasterLit: hx('#ccaa72'), plasterShade: hx('#7e6038'),
+    beam: hx('#5e3e24'), beamLit: hx('#7e5634'), beamDark: hx('#3a2616'), grooveLit: hx('#d8b47a'),
+    roof: hx('#9a4a2a'), roofShade: hx('#6e3420'), tower: hx('#b0906a'), lead: hx('#5e6e68'), leadLit: hx('#8a9a92'),
+    stone: hx('#c8bca0'), shutter: hx('#3a5a3a'), shutterDark: hx('#284028'), window: hx('#1a1a20'), lamplit: hx('#ffd27a'),
+    cotto: hx('#9a5a36'), cottoAlt: hx('#8a4e2e'), grout: hx('#5a3420'),
+    bronze: hx('#a87a3a'), bronzeLit: hx('#e0b860'), copper: hx('#8a5a3a'), copperLit: hx('#c08050'),
+    water: hx('#5a8ab4'), jet: hx('#a8d0f0'), glass: hx('#cfe0e4'), brass: hx('#a08040'), brassLit: hx('#d8b860'),
+    hillFar: hx('#7a8a8a'), hillFar2: hx('#8a9a90'), hillNear: hx('#5a6e3e'), hillNear2: hx('#6e7e48'),
+    hillFarDusk: hx('#4a3a52'), hillFarDusk2: hx('#5a4458'), hillNearDusk: hx('#2e3426'), hillNearDusk2: hx('#3a3e2c'),
+    cypress: hx('#1a3022'), cypressLit: hx('#2a4630'), olive: hx('#5e6a50'), oliveLit: hx('#8a9478'),
+    villa: hx('#c8a46c'), villaLit: hx('#dcb880'), villaShade: hx('#9a7a4a'),
+    cityFar: hx('#5a4a5a'), cityTower: hx('#6e5e68'), domeBrick: hx('#8a4a3a'), domeRib: hx('#d8ccc0')
+  };
+
   // ---------- characters ----------
   // A character spec: { skin, hair, hairStyle: 'curly', beard: 'none'|'short'|'full'|'long', beardColor,
   //   headwear: 'turban'|'cap'|'none', headwearColor, dress: 'robe'|'chiton', robe, outer,
   //   drape: 'himation', sash, prop: 'book'|'scroll'|'none', seed }
   // dress 'modern' (20th century): robe = shirt or blouse, outer = an open lab coat or jacket,
   //   legs = trouser colour, or skirt = skirt colour; hairStyle 'bob' | 'bun'; prop 'flask' | 'clipboard'
+  // dress 'gown' (a European woman's working dress, c. 1550–1650): robe = the skirt, bodice =
+  //   the laced bodice and sleeves, apron = an apron colour; a white linen partlet fills the neck
+  // headwear 'coif' (a close linen cap) or 'veil' (a nun's black veil over a white wimple)
+  // collar 'white': a falling band, the plain white collar of a scholar's black gown
   const SKIN = { light: ['#d8a882', '#a87a5a'], medium: ['#b98260', '#8a5a3e'], deep: ['#8a5a3a', '#5e3a24'] };
   // Hair colours by name
-  const HAIR = { black: '#1a1412', brown: '#3a2618', grey: '#8a8480', salt: '#5e5856', white: '#d0ccc4' };
+  const HAIR = { black: '#1a1412', brown: '#3a2618', auburn: '#6a3a1e', grey: '#8a8480', salt: '#5e5856', white: '#d0ccc4' };
   // Cloth colours by name: [base, shadow, highlight]
   const CLOTH = {
     black: ['#2a2632', '#18161e', '#3e3848'], white: ['#d8d0c0', '#a89e8c', '#f0ead8'],
@@ -897,6 +1081,23 @@ var PixelArt = (function () {
       for (let x = 7; x <= 9; x++) set(x, 3, hc);
       for (let x = 6; x <= 10; x++) set(x, 4, x === 6 ? hcShade : hc);
       set(8, 3, hcLit);
+    } else if (hw === 'coif') {
+      // linen cap over the crown and the back of the head; a little hair shows at the brow
+      for (let x = 6; x <= 9; x++) set(x, 3, hc);
+      for (let x = 5; x <= 10; x++) set(x, 4, x === 10 ? hair : hc);
+      for (let y = 5; y <= 10; y++) { set(4, y, hcShade); set(5, y, hc); set(6, y, y >= 9 ? hcShade : hc); }
+      set(7, 3, hcLit); set(6, 4, hcLit);
+    } else if (hw === 'veil') {
+      // white wimple across the brow and round the chin and throat, black veil over it
+      // hanging down the back to the shoulders
+      const [veil, veilShade] = cl(spec.headwearColor || 'black');
+      const [wimple, wimpleShade] = cl('white');
+      for (let x = 7; x <= 10; x++) set(x, 4, wimple);
+      for (let y = 11; y <= 13; y++) for (let x = 6; x <= 10; x++) set(x, y, x === 6 ? wimpleShade : wimple);
+      for (let y = 5; y <= 10; y++) set(6, y, wimple);
+      for (let x = 6; x <= 10; x++) set(x, 2, veil);
+      for (let x = 5; x <= 10; x++) set(x, 3, x === 10 ? veilShade : veil);
+      for (let y = 4; y <= 17; y++) { set(4, y, veilShade); set(5, y, veil); if (y >= 12) set(3, y, veilShade); }
     } else {
       for (let x = 6; x <= 10; x++) set(x, 3, hair);
       for (let x = 5; x <= 10; x++) set(x, 4, hair);
@@ -990,9 +1191,11 @@ var PixelArt = (function () {
     const outer = spec.outer ? cl(spec.outer) : null;
     const [skin, skinShade] = (SKIN[spec.skin] || SKIN.medium).map(hx);
     const chiton = spec.dress === 'chiton';
+    const gown = spec.dress === 'gown';
     const sandal = hx('#5a3a22');
-    const left = (y) => (y <= 13 ? 6 : y <= 21 ? 5 : 5 - Math.floor((y - 21) / 5));
-    const right = (y) => (y <= 13 ? 11 : y <= 21 ? 12 : 12 + Math.floor((y - 21) / 6));
+    // a gown's skirt flares more below the waist
+    const left = (y) => (y <= 13 ? 6 : y <= 21 ? 5 : 5 - Math.floor((y - 21) / (gown ? 4 : 5)));
+    const right = (y) => (y <= 13 ? 11 : y <= 21 ? 12 : 12 + Math.floor((y - 21) / (gown ? 4 : 6)));
     const hem = chiton ? 28 : 35;
     for (let y = 13; y <= hem; y++) {
       for (let x = left(y); x <= right(y); x++) {
@@ -1019,9 +1222,28 @@ var PixelArt = (function () {
     } else {
       g.set(7, 36, hx('#3a2616')); g.set(8, 36, hx('#3a2616')); g.set(11, 36, hx('#3a2616')); g.set(12, 36, hx('#3a2616'));
     }
+    if (gown) {
+      // laced bodice above the waist, white partlet at the neck, apron down the front
+      const bd = cl(spec.bodice || spec.robe || 'brown');
+      for (let y = 13; y <= 21; y++) for (let x = left(y); x <= right(y); x++) g.set(x, y, x === left(y) ? bd[1] : x === right(y) ? bd[2] : bd[0]);
+      for (let y = 15; y <= 21; y += 2) g.set(right(y) - 1, y, bd[2]); // lacing
+      const [lin, linShade] = cl('white');
+      for (let x = 8; x <= 11; x++) g.set(x, 13, lin);
+      g.set(10, 14, lin); g.set(11, 14, linShade);
+      if (spec.apron) {
+        const [ap, apShade] = cl(spec.apron);
+        for (let y = 22; y <= 33; y++) for (let x = right(y) - 4; x <= right(y) - 1; x++) g.set(x, y, x === right(y) - 4 ? apShade : ap);
+        for (let x = left(22); x <= right(22); x++) g.set(x, 22, apShade); // apron strings at the waist
+      }
+    }
+    if (spec.collar) {
+      const [c, cShade] = cl(spec.collar);
+      for (let x = 8; x <= 12; x++) g.set(x, 13, c);
+      g.set(10, 14, c); g.set(11, 14, c); g.set(12, 14, cShade);
+    }
     if (spec.sash) { const [s, ss] = cl(spec.sash); for (let x = left(22); x <= right(22); x++) { g.set(x, 22, s); g.set(x, 23, ss); } }
     // front arm and what it holds (bare below a short sleeve with a chiton)
-    const sleeve = !chiton && outer ? outer : [robe, robeShade, robeLit];
+    const sleeve = gown ? cl(spec.bodice || spec.robe || 'brown') : !chiton && outer ? outer : [robe, robeShade, robeLit];
     const armC = (y) => (chiton && y >= 17 ? [skin, skinShade] : [sleeve[0], sleeve[1]]);
     const prop = spec.prop || 'none';
     if (prop === 'none') {
@@ -1189,6 +1411,19 @@ var PixelArt = (function () {
         }
       }
     }
+    if (spec.dress === 'gown') {
+      // bodice at the shoulders, a white linen partlet filling the neckline
+      const bd = cl(spec.bodice || spec.robe || 'brown');
+      const [lin, linShade] = cl('white');
+      for (let y = 19; y <= 25; y++) {
+        const a = Math.max(0, 3 - (y - 19)), z = Math.min(23, 20 + (y - 19));
+        for (let x = a; x <= z; x++) {
+          const inV = Math.abs(x - 11.5) <= 2 + (y - 19) * 0.4;
+          g.set(x, y, inV ? (y < 23 ? lin : linShade) : x < 8 ? bd[1] : x > 15 ? bd[0] : bd[2]);
+        }
+      }
+    }
+    if (spec.collar) { const [c, cShade] = cl(spec.collar); span(19, 8, 15, c); span(20, 8, 15, c); span(21, 9, 14, cShade); }
     if (spec.sash && !outer) { const [s] = cl(spec.sash); span(24, 4, 19, s); }
     if (spec.dress === 'modern' && spec.tie) { const t = cl(spec.tie); for (let y = 20; y <= 25; y++) { g.set(11, y, t[0]); g.set(12, y, t[1]); } }
     // neck and face
@@ -1229,6 +1464,20 @@ var PixelArt = (function () {
       span(4, 9, 14, hc); span(5, 8, 15, hc); span(6, 8, 15, hc); span(7, 8, 15, hcShade);
       g.set(10, 5, hcLit); g.set(11, 4, hcLit);
       g.set(7, 8, hair); g.set(16, 8, hair); g.set(7, 9, hair); g.set(16, 9, hair);
+    } else if (hw === 'coif') {
+      // linen cap framing the face, hair parted beneath its front edge
+      span(3, 10, 13, hcLit); span(4, 8, 15, hc); span(5, 7, 16, hc); span(6, 7, 16, hc);
+      span(7, 9, 14, hair);
+      for (let y = 7; y <= 13; y++) { g.set(7, y, hc); g.set(16, y, hc); if (y <= 11) { g.set(6, y, hcShade); g.set(17, y, hcShade); } }
+    } else if (hw === 'veil') {
+      // black veil to the shoulders; white wimple round the face, chin and throat
+      const [veil, veilShade] = cl(spec.headwearColor || 'black');
+      const [wimple, wimpleShade] = cl('white');
+      span(2, 9, 14, veil); span(3, 7, 16, veil); span(4, 6, 17, veil); span(5, 5, 18, veil);
+      for (let y = 6; y <= 24; y++) { const w = y < 18 ? 2 : 3; for (let k = 0; k < w; k++) { g.set(5 - Math.floor((y - 6) / 8) + k, y, k ? veil : veilShade); g.set(18 + Math.floor((y - 6) / 8) - k, y, k ? veil : veilShade); } }
+      span(6, 7, 16, wimple); span(7, 7, 8, wimple); span(7, 15, 16, wimple);
+      for (let y = 8; y <= 16; y++) { g.set(7, y, wimple); g.set(16, y, wimpleShade); }
+      for (let y = 17; y <= 21; y++) span(y, 8 - (y > 18 ? 1 : 0), 15 + (y > 18 ? 1 : 0), y === 21 ? wimpleShade : wimple);
     } else {
       span(5, 9, 14, hair); span(6, 8, 15, hair); span(7, 8, 15, hair); g.set(7, 8, hair); g.set(16, 8, hair); g.set(7, 9, hair); g.set(16, 9, hair);
       if (spec.hairStyle === 'curly') {

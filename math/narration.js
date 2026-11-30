@@ -131,6 +131,7 @@
         return l.say ? join(l.say, ...nb) : join(`\\(${l.math}\\)`, l.why, ...nb);
       }
       case 'widget': return '';
+      case 'experiment': return join(`Experiment: ${step.title}`, step.text);
       case 'problem': return join(step.prompt);
       case 'application': return join(`${step.field}: ${step.title}`, step.text, step.problem && step.problem.prompt);
       case 'check': return join('Quick check', step.prompt);

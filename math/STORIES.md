@@ -272,7 +272,7 @@ Notebook contents are derived from finished lessons, not stored separately.
 
 To add a lesson: write `lessons/<id>.json` and set `"built": true` on its timeline entry. `check-stories.mjs` fails if either is missing without the other. Saved progress stores each lesson's beat count (`total`) so the home page can draw its meter without loading the lesson file.
 
-**Block types built** (one module per family in `stories/blocks/`, listed in `stories/blocks/index.js`): `scene`, `heading`, `text`, `person`, `quote`, `thenNow`, `check`, `problem` (checks `number` and `set`, where `set` means several answers in any order; optional `unit` label), `widget` (`completeSquare`, `balance`, `sunRays`, `noonSun`, `sieve`), `derive` (with an optional `notebook` page), `note`, `list` (then/now rows), `dialogue` (the `practice` speaker's lines become choices), `meanwhile`, `application` (with a nested `widget` and/or `problem`; Next waits for both) and the generated `recap`.
+**Block types built** (one module per family in `stories/blocks/`, listed in `stories/blocks/index.js`): `scene`, `heading`, `text`, `person`, `quote`, `thenNow`, `check`, `problem` (checks `number` and `set`, where `set` means several answers in any order; optional `unit` label), `widget` (`completeSquare`, `balance`, `sunRays`, `noonSun`, `sieve`), `derive` (with an optional `notebook` page), `note`, `list` (then/now rows), `dialogue` (the `practice` speaker's lines become choices), `meanwhile`, `application` (with a nested `widget` and/or `problem`; Next waits for both) the `experiment` step (an apparatus from `stories/widgets/` that records readings into a table, with a `source` line; Next waits until enough readings are in), and the generated `recap`. Problems can also use the `quantity` check: a number with a unit label and a default tolerance of 1%.
 
 **Calculator** ✅: a problem with `"calculator": true` gets a **Calculator** button that opens a strip inside the card:
 - You type an expression, and the result updates as you type. The keys × ÷ − ( ) √ x² Ans are there for phones.
@@ -282,7 +282,7 @@ To add a lesson: write `lessons/<id>.json` and set `"built": true` on its timeli
 - Such a problem also has a `calc` line, written with × ÷ −, e.g. `"250000 × 157.5 ÷ 1000"`. It is shown in the worked solution, and `check-stories.mjs` checks it gives the answer.
 - **Opt-in per problem.** Switch it on when the insight is setting up the calculation and the numbers are heavy (unit conversions, percentage errors, square roots of decimals). Leave it off when the arithmetic is the lesson (al-Khwarizmi's recipe with small numbers, 360 ÷ 50).
 
-**Not built yet:** `proof`, `practice` (a live generator), `experiment`, the `quantity` check, and the Notebook tab. Read-aloud uses browser voices only (see §4).
+**Not built yet:** `proof`, `practice` (a live generator), and the Notebook tab. Read-aloud uses browser voices only (see §4).
 
 ---
 
@@ -381,7 +381,7 @@ The equivalent of the "How to write a lesson" rules in `language/LESSONS.md`:
 1. **Engine + pilot (3 lessons):** the port of the player, the new block types (including `experiment` and `quantity` checks), 5 widgets (`completeSquare`, `balance`, `shadowAngle`, `rodArray`, `ramp`), the timeline home and the Notebook tab. Pilot lessons, chosen to cover different strands, test the physics format, and link to existing Practice topics:
    - **8 Eratosthenes** ✅ built second: geometry and ratio, the `sunRays` and `sieve` diagrams, and Greek dress for the characters.
    - **16 al-Khwarizmi** ✅ built first: algebra, balance and completing-the-square widgets.
-   - **32 Galileo**: the first physics lesson; the ramp experiment, the odd-number rule and the parabola (it links to Algebra · Conic Sections).
+   - **32 Galileo** ✅ built third (2026-11-30): the first physics lesson; the `experiment` step with the `ramp` (water clock) and `tableEdge` (folio 116v) apparatus, the `quantity` check, Renaissance scenery (workshop, villa, Florence skyline) and women's dress in the character generator (`gown`, `coif`, nun's `veil`), plus a white `collar`.
    - Next after the pilot: **24 Cardano**, the most dramatic story, which leads into complex numbers.
 2. **Validation script** ✅ `node math/tools/check-stories.mjs`. It imports the real checker from `stories/answers.js` and runs every problem's own answer through it (the answer must pass) and each `mistakes` value (it must fail and show its message). It also checks lesson ids and orders, that `built` flags and lesson files match, step types, acts, strands, widgets, practice links, quick-check indexes, dialogue speakers and wrong options, and balanced `\( \)` and `*term*` markers.
 3. **Browser walk-through** ✅ `node math/tools/walkthrough.cjs`. This needs `npm i --no-save playwright-core` and Chrome. It walks every built lesson from the timeline: it tries each mistake value, a hint, then the right answer, and answers the checks, turns and diagrams. It then checks for console and KaTeX errors, the saved done flag, resuming after a reload, the Practise link, the By strand view and a 390 px layout with no sideways scrolling.

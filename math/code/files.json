@@ -49,6 +49,10 @@
       "note": "Lesson 8, “Measuring the Earth” (Alexandria, c. 240 BCE): its role, goals, characters, steps and sources."
     },
     {
+      "path": "lessons/galileo.json",
+      "note": "Lesson 32, “Two new sciences” (Padua, 1604–1638): its role, goals, characters, steps and sources."
+    },
+    {
       "path": "lessons/index.json",
       "note": "The timeline: the six Acts, the strands (algebra, geometry, physics, …) and all 55 lessons with their year, place, people and order. \"built\": true marks a lesson that has its own file here."
     },
@@ -99,6 +103,9 @@
       "path": "stories/blocks/derive.js"
     },
     {
+      "path": "stories/blocks/experiment.js"
+    },
+    {
       "path": "stories/blocks/index.js"
     },
     {
@@ -132,10 +139,16 @@
       "path": "stories/widgets/noonSun.js"
     },
     {
+      "path": "stories/widgets/ramp.js"
+    },
+    {
       "path": "stories/widgets/sieve.js"
     },
     {
       "path": "stories/widgets/sunRays.js"
+    },
+    {
+      "path": "stories/widgets/tableEdge.js"
     },
     {
       "path": "stories/widgets/util.js"
