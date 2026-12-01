@@ -34,6 +34,16 @@ body {
   flex-wrap: wrap;
   gap: 12px;
 }
+.btn-link {
+  font-size: 0.8rem;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.btn-link:hover { border-color: var(--accent); }
 .topbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* Wordmark: chunky cartoon "Loon" with bouncing, tilted letters and an
    outlined drop shadow, then "Music Writing" in a looser script. */

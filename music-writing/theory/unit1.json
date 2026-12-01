@@ -1,0 +1,897 @@
+{
+  "unit": 1,
+  "title": "Pitch and the Staff",
+  "stepTypes": {
+    "explain": "Read-only: text + optional staff/keyboard highlights. `play` sounds the staff notes in order when the step opens.",
+    "press": "Press the keys for `notes` in order (or `pool` + `count` random notes). `prompt: \"name\"` hides the staff and asks for each note by name. `guide: true` lights the next key.",
+    "name": "Name the shown note: `notes` (or `pool` + `count`). `choices`: \"letters\" (A–G), \"octave\" (with octave numbers) or \"accidentals\" (with sharps/flats).",
+    "place": "Tap/click the staff where `answer` belongs.",
+    "explore": "Free play mirrored on the staff. Optional `goal`: { \"pressAll\": [keys] } or { \"pitchClass\": \"c\", \"count\": 3 }.",
+    "stepSize": "Two keys are lit; answer Half step / Whole step. `pairs`: [[key, key], ...]."
+  },
+  "lessons": [
+    {
+      "id": "1.1",
+      "title": "The musical alphabet",
+      "range": [
+        "c/3",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Music names pitches with just <b>seven letters</b>: A B C D E F G. After G, the letters start again at A.",
+          "labels": true
+        },
+        {
+          "type": "explain",
+          "text": "Find the <b>groups of two black keys</b> on the keyboard. The white key just to the left of each group is always a <b>C</b>.",
+          "highlight": [
+            "c/3",
+            "c/4",
+            "c/5",
+            "c/6"
+          ],
+          "labels": true
+        },
+        {
+          "type": "explore",
+          "text": "Your turn: press <b>three different C keys</b>.",
+          "goal": {
+            "pitchClass": "c",
+            "count": 3
+          }
+        },
+        {
+          "type": "press",
+          "text": "Starting at middle C, play the white keys going up: C D E F G A B C. The next key is lit for you.",
+          "notes": [
+            "c/4",
+            "d/4",
+            "e/4",
+            "f/4",
+            "g/4",
+            "a/4",
+            "b/4",
+            "c/5"
+          ],
+          "guide": true,
+          "hideStaff": true
+        },
+        {
+          "type": "explain",
+          "text": "From one C to the next C is an <b>octave</b>. Notes an octave apart share a letter name and sound alike, just higher or lower. Listen.",
+          "highlight": [
+            "c/4",
+            "c/5"
+          ],
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "c/4",
+              "c/5"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "explore",
+          "text": "The white key just left of each group of <b>three</b> black keys is an <b>F</b>. Press two different F keys.",
+          "goal": {
+            "pitchClass": "f",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "title": "The staff",
+      "range": [
+        "c/4",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Music is written on a <b>staff</b>: five lines with four spaces between them. Lines and spaces are counted <b>from the bottom up</b>.",
+          "staff": {
+            "clef": "treble",
+            "notes": []
+          }
+        },
+        {
+          "type": "explain",
+          "text": "A note sits either <b>on a line</b> (the line runs through it) or <b>in a space</b>. This one is on the bottom line; the next is in the first space.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "e/4",
+              "f/4"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "Higher on the staff means higher in pitch. Moving line → space → line goes up <b>one letter at a time</b>, just like the white keys.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "e/4",
+              "f/4",
+              "g/4",
+              "a/4",
+              "b/4",
+              "c/5",
+              "d/5",
+              "e/5",
+              "f/5"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "place",
+          "text": "Tap the <b>middle line</b> (the third line from the bottom).",
+          "staff": {
+            "clef": "treble"
+          },
+          "answer": "b/4"
+        },
+        {
+          "type": "place",
+          "text": "Tap the <b>second space</b> from the bottom.",
+          "staff": {
+            "clef": "treble"
+          },
+          "answer": "a/4"
+        },
+        {
+          "type": "place",
+          "text": "Tap the <b>top line</b>.",
+          "staff": {
+            "clef": "treble"
+          },
+          "answer": "f/5"
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "title": "Treble clef",
+      "range": [
+        "c/4",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "The <b>treble clef</b> is also called the <b>G clef</b>: it curls around the second line, marking that line as <b>G</b> (the G above middle C, called G4).",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "g/4"
+            ]
+          },
+          "highlight": [
+            "g/4"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "The <b>lines</b> of the treble staff, from the bottom: <b>E G B D F</b>. A common way to remember them: <i>Every Good Boy Does Fine</i>.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "e/4",
+              "g/4",
+              "b/4",
+              "d/5",
+              "f/5"
+            ]
+          },
+          "highlight": [
+            "e/4",
+            "g/4",
+            "b/4",
+            "d/5",
+            "f/5"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "The <b>spaces</b> spell <b>F A C E</b>, from the bottom up.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "f/4",
+              "a/4",
+              "c/5",
+              "e/5"
+            ]
+          },
+          "highlight": [
+            "f/4",
+            "a/4",
+            "c/5",
+            "e/5"
+          ],
+          "play": true
+        },
+        {
+          "type": "press",
+          "text": "Press the key for each note, left to right.",
+          "clef": "treble",
+          "pool": [
+            "e/4",
+            "f/4",
+            "g/4",
+            "a/4",
+            "b/4",
+            "c/5",
+            "d/5",
+            "e/5",
+            "f/5"
+          ],
+          "count": 5
+        },
+        {
+          "type": "name",
+          "text": "What's this note?",
+          "clef": "treble",
+          "pool": [
+            "e/4",
+            "f/4",
+            "g/4",
+            "a/4",
+            "b/4",
+            "c/5",
+            "d/5",
+            "e/5",
+            "f/5"
+          ],
+          "count": 5,
+          "choices": "letters"
+        },
+        {
+          "type": "place",
+          "text": "Put a <b>C</b> on the staff (the one inside the staff).",
+          "staff": {
+            "clef": "treble"
+          },
+          "answer": "c/5"
+        },
+        {
+          "type": "place",
+          "text": "Put a <b>D</b> on the staff (the one inside the staff).",
+          "staff": {
+            "clef": "treble"
+          },
+          "answer": "d/5"
+        },
+        {
+          "type": "explore",
+          "text": "Play anything from middle C up and watch where each note lands on the staff. Hover the staff to see which key each spot is.",
+          "staff": {
+            "clef": "treble",
+            "mirror": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "title": "Bass clef",
+      "range": [
+        "c/2",
+        "c/5"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Lower notes use the <b>bass clef</b>, or <b>F clef</b>. Its two dots sit around the fourth line, marking it as <b>F</b> (the F below middle C, F3).",
+          "staff": {
+            "clef": "bass",
+            "notes": [
+              "f/3"
+            ]
+          },
+          "highlight": [
+            "f/3"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "Bass staff <b>lines</b>, bottom to top: <b>G B D F A</b> (<i>Good Boys Do Fine Always</i>).",
+          "staff": {
+            "clef": "bass",
+            "notes": [
+              "g/2",
+              "b/2",
+              "d/3",
+              "f/3",
+              "a/3"
+            ]
+          },
+          "highlight": [
+            "g/2",
+            "b/2",
+            "d/3",
+            "f/3",
+            "a/3"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "Bass staff <b>spaces</b>: <b>A C E G</b> (<i>All Cows Eat Grass</i>).",
+          "staff": {
+            "clef": "bass",
+            "notes": [
+              "a/2",
+              "c/3",
+              "e/3",
+              "g/3"
+            ]
+          },
+          "highlight": [
+            "a/2",
+            "c/3",
+            "e/3",
+            "g/3"
+          ],
+          "play": true
+        },
+        {
+          "type": "press",
+          "text": "Press the key for each note, left to right.",
+          "clef": "bass",
+          "pool": [
+            "g/2",
+            "a/2",
+            "b/2",
+            "c/3",
+            "d/3",
+            "e/3",
+            "f/3",
+            "g/3",
+            "a/3"
+          ],
+          "count": 5
+        },
+        {
+          "type": "name",
+          "text": "What's this note?",
+          "clef": "bass",
+          "pool": [
+            "g/2",
+            "a/2",
+            "b/2",
+            "c/3",
+            "d/3",
+            "e/3",
+            "f/3",
+            "g/3",
+            "a/3"
+          ],
+          "count": 5,
+          "choices": "letters"
+        },
+        {
+          "type": "place",
+          "text": "Put <b>D</b> on the bass staff (the middle line).",
+          "staff": {
+            "clef": "bass"
+          },
+          "answer": "d/3"
+        },
+        {
+          "type": "place",
+          "text": "Put <b>A</b> on the bass staff (the top line).",
+          "staff": {
+            "clef": "bass"
+          },
+          "answer": "a/3"
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "title": "The grand staff and middle C",
+      "range": [
+        "c/2",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Piano music uses the <b>grand staff</b>: treble and bass joined by a brace. Usually the right hand reads the top staff and the left hand the bottom.",
+          "staff": {
+            "clef": "grand",
+            "notes": []
+          }
+        },
+        {
+          "type": "explain",
+          "text": "<b>Middle C</b> (C4) sits on a short extra line, just <b>below</b> the treble staff or <b>above</b> the bass staff. Both spots are the <b>same key</b>.",
+          "staff": {
+            "clef": "grand",
+            "treble": [
+              "c/4"
+            ],
+            "bass": [
+              "c/4"
+            ]
+          },
+          "highlight": [
+            "c/4"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "Going up from the bass staff to the treble staff is one continuous ladder: … A3, B3, <b>C4</b>, D4, E4 …",
+          "staff": {
+            "clef": "grand",
+            "notes": [
+              "f/3",
+              "g/3",
+              "a/3",
+              "b/3",
+              "c/4",
+              "d/4",
+              "e/4",
+              "f/4",
+              "g/4"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "press",
+          "text": "Press each note, left to right. Watch which staff it's on.",
+          "clef": "grand",
+          "pool": [
+            "f/2",
+            "a/2",
+            "c/3",
+            "e/3",
+            "g/3",
+            "b/3",
+            "c/4",
+            "d/4",
+            "f/4",
+            "a/4",
+            "c/5",
+            "e/5",
+            "g/5"
+          ],
+          "count": 6
+        },
+        {
+          "type": "name",
+          "text": "What's this note?",
+          "clef": "grand",
+          "pool": [
+            "g/2",
+            "b/2",
+            "d/3",
+            "f/3",
+            "a/3",
+            "c/4",
+            "e/4",
+            "g/4",
+            "b/4",
+            "d/5",
+            "f/5"
+          ],
+          "count": 5,
+          "choices": "letters"
+        },
+        {
+          "type": "explore",
+          "text": "Play from low to high and watch the notes cross from the bass staff to the treble staff. Press <b>C3, C4 and C5</b> to continue.",
+          "staff": {
+            "clef": "grand",
+            "mirror": true
+          },
+          "goal": {
+            "pressAll": [
+              "c/3",
+              "c/4",
+              "c/5"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "title": "Ledger lines",
+      "range": [
+        "c/2",
+        "c/7"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Notes above or below the staff get short <b>ledger lines</b>: little pieces of extra staff. The line–space pattern simply continues.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "f/5",
+              "g/5",
+              "a/5",
+              "b/5",
+              "c/6"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "Below the treble staff: D4 hangs just under it, <b>C4</b> (middle C) takes one ledger line, then B3, A3 with two.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "e/4",
+              "d/4",
+              "c/4",
+              "b/3",
+              "a/3"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "The bass staff works the same way: above it are B3, <b>C4</b> and D4; below it are F2, E2 and C2.",
+          "staff": {
+            "clef": "bass",
+            "notes": [
+              "a/3",
+              "b/3",
+              "c/4",
+              "d/4",
+              "f/2",
+              "e/2",
+              "d/2",
+              "c/2"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "name",
+          "text": "Name this ledger-line note (treble clef).",
+          "clef": "treble",
+          "pool": [
+            "a/5",
+            "b/5",
+            "c/6",
+            "d/6",
+            "c/4",
+            "b/3",
+            "a/3",
+            "g/3"
+          ],
+          "count": 4,
+          "choices": "letters"
+        },
+        {
+          "type": "name",
+          "text": "Name this ledger-line note (bass clef).",
+          "clef": "bass",
+          "pool": [
+            "b/3",
+            "c/4",
+            "d/4",
+            "e/4",
+            "f/2",
+            "e/2",
+            "d/2",
+            "c/2"
+          ],
+          "count": 4,
+          "choices": "letters"
+        },
+        {
+          "type": "press",
+          "text": "Press each note, left to right.",
+          "clef": "treble",
+          "pool": [
+            "a/5",
+            "b/5",
+            "c/6",
+            "c/4",
+            "b/3",
+            "a/3",
+            "g/5",
+            "d/4"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "1.7",
+      "title": "The keyboard and octave numbers",
+      "range": [
+        "c/2",
+        "c/7"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "Each note has an <b>octave number</b> as well as a letter. The number goes up at every <b>C</b>: middle C is <b>C4</b>, the next C up is C5, the one below is C3.",
+          "highlight": [
+            "c/3",
+            "c/4",
+            "c/5"
+          ],
+          "labels": true
+        },
+        {
+          "type": "explain",
+          "text": "Because the number changes at C, the key just below middle C is <b>B3</b>, not B4. And the A above middle C, <b>A4</b>, is the note orchestras tune to (440 vibrations per second).",
+          "highlight": [
+            "b/3",
+            "c/4",
+            "a/4"
+          ],
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "b/3",
+              "c/4",
+              "a/4"
+            ]
+          },
+          "labels": true,
+          "play": true
+        },
+        {
+          "type": "press",
+          "text": "Press the named key.",
+          "prompt": "name",
+          "pool": [
+            "c/3",
+            "g/3",
+            "c/4",
+            "e/4",
+            "a/4",
+            "c/5",
+            "f/5",
+            "b/3",
+            "d/5",
+            "g/2"
+          ],
+          "count": 5
+        },
+        {
+          "type": "name",
+          "text": "Which note is this, octave number included?",
+          "clef": "grand",
+          "pool": [
+            "c/3",
+            "e/3",
+            "a/3",
+            "c/4",
+            "g/4",
+            "b/4",
+            "c/5",
+            "e/5"
+          ],
+          "count": 4,
+          "choices": "octave"
+        }
+      ]
+    },
+    {
+      "id": "1.8",
+      "title": "Half steps and whole steps",
+      "range": [
+        "c/4",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "A <b>half step</b> is the distance from one key to the very next key, black or white. Most white keys have a black key between them, but <b>E–F</b> and <b>B–C</b> don't, so they're half steps too.",
+          "highlight": [
+            "e/4",
+            "f/4",
+            "b/4",
+            "c/5"
+          ],
+          "labels": true
+        },
+        {
+          "type": "explain",
+          "text": "A <b>whole step</b> is two half steps: skip one key. C to D is a whole step (C♯ sits between them).",
+          "highlight": [
+            "c/4",
+            "d/4"
+          ],
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "c/4",
+              "d/4"
+            ]
+          },
+          "labels": true,
+          "play": true
+        },
+        {
+          "type": "stepSize",
+          "text": "Half step or whole step?",
+          "pairs": [
+            [
+              "e/4",
+              "f/4"
+            ],
+            [
+              "f/4",
+              "g/4"
+            ],
+            [
+              "b/4",
+              "c/5"
+            ],
+            [
+              "a/4",
+              "b/4"
+            ],
+            [
+              "c/5",
+              "c#/5"
+            ],
+            [
+              "d/5",
+              "e/5"
+            ]
+          ]
+        },
+        {
+          "type": "press",
+          "text": "Press the key a <b>half step above E4</b>.",
+          "prompt": "text",
+          "notes": [
+            "f/4"
+          ]
+        },
+        {
+          "type": "press",
+          "text": "Press the key a <b>whole step above G4</b>.",
+          "prompt": "text",
+          "notes": [
+            "a/4"
+          ]
+        },
+        {
+          "type": "press",
+          "text": "Press the key a <b>half step below C5</b>.",
+          "prompt": "text",
+          "notes": [
+            "b/4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.9",
+      "title": "Sharps, flats and naturals",
+      "range": [
+        "c/4",
+        "c/6"
+      ],
+      "steps": [
+        {
+          "type": "explain",
+          "text": "A <b>sharp</b> (♯) raises a note by a half step. F♯ is the black key just right of F.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "f/4",
+              "f#/4"
+            ]
+          },
+          "highlight": [
+            "f/4",
+            "f#/4"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "A <b>flat</b> (♭) lowers a note by a half step. B♭ is the black key just left of B.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "b/4",
+              "bb/4"
+            ]
+          },
+          "highlight": [
+            "b/4",
+            "bb/4"
+          ],
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "An accidental lasts <b>until the end of the measure</b>. A <b>natural</b> (♮) cancels it: here the second F is plain F again.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "f#/4",
+              "g/4",
+              "f/4"
+            ]
+          },
+          "play": true
+        },
+        {
+          "type": "explain",
+          "text": "One black key has two names: F♯ and G♭ are the <b>same key</b>. Notes that sound the same but are spelled differently are <b>enharmonic</b>.",
+          "staff": {
+            "clef": "treble",
+            "notes": [
+              "f#/4",
+              "gb/4"
+            ]
+          },
+          "highlight": [
+            "f#/4"
+          ],
+          "play": true
+        },
+        {
+          "type": "press",
+          "text": "Press each note, left to right.",
+          "clef": "treble",
+          "pool": [
+            "c#/4",
+            "eb/4",
+            "f#/4",
+            "ab/4",
+            "bb/4",
+            "c#/5",
+            "eb/5",
+            "f#/5",
+            "g/4",
+            "d/5"
+          ],
+          "count": 5
+        },
+        {
+          "type": "name",
+          "text": "What's this note?",
+          "clef": "treble",
+          "pool": [
+            "c#/4",
+            "eb/4",
+            "f#/4",
+            "ab/4",
+            "bb/4",
+            "c#/5",
+            "eb/5",
+            "f#/5",
+            "bb/5"
+          ],
+          "count": 5,
+          "choices": "accidentals"
+        },
+        {
+          "type": "explain",
+          "text": "That's Unit 1! Switch to <b>Practice</b> to sight-read random melodies with everything you've learned, sharps and flats included."
+        }
+      ]
+    }
+  ]
+}

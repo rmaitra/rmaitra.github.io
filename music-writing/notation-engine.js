@@ -290,6 +290,32 @@ const NotationEngine = (() => {
   const LETTER_INDEX = { c: -2, d: -1, e: 0, f: 1, g: 2, a: 3, b: 4 };
   const CLEF_LINE_SHIFT = { treble: 0, bass: 6, alto: 3, tenor: 4 };
 
+  // ---- pitch <-> MIDI ------------------------------------------------------
+  const SEMITONE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+  const SHARP_NAMES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
+  const FLAT_NAMES = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b'];
+
+  // "f#/4" -> 66 (middle C = C4 = 60)
+  function keyToMidi(key) {
+    const p = parseKey(key);
+    if (!p) return null;
+    const acc = (p.accidental.match(/#/g) || []).length - (p.accidental.match(/b/g) || []).length;
+    return (p.octave + 1) * 12 + SEMITONE[p.letter] + acc;
+  }
+
+  // 66 -> "f#/4" (or "gb/4" with preferFlats)
+  function midiToKey(midi, preferFlats) {
+    const name = (preferFlats ? FLAT_NAMES : SHARP_NAMES)[((midi % 12) + 12) % 12];
+    return name + '/' + (Math.floor(midi / 12) - 1);
+  }
+
+  // Top-down staff line of a pitch (0 = top line, 4 = bottom, .5 = spaces;
+  // negative / above 4 = ledger positions) — the convention Stave.getYForLine uses.
+  function keyToStaffLine(key, clef) {
+    const p = parseKey(key);
+    return p ? 4 - lineForPitch(p.letter, p.octave, clef) : null;
+  }
+
   function lineForPitch(letter, octave, clef) {
     const shift = CLEF_LINE_SHIFT[clef] !== undefined ? CLEF_LINE_SHIFT[clef] : 0;
     return ((octave - 4) * 7) / 2 + LETTER_INDEX[letter] / 2 + shift;
@@ -353,6 +379,13 @@ const NotationEngine = (() => {
   // down (Stem.UP/DOWN = 1/-1) — or VexFlow can't tell the voices apart
   // visually and their noteheads collide instead of being offset.
   function buildStaveNote(noteEvent, clef, voiceIndex, multiVoice) {
+    // type "space": takes up time but draws nothing (e.g. the idle staff of
+    // a grand-staff melody that moves between the hands).
+    if (noteEvent.type === 'space') {
+      const g = new GhostNote({ duration: noteEvent.duration.replace(/d$/, '') });
+      g.mwDuration = noteEvent.duration;
+      return g;
+    }
     const durationToken = noteEvent.duration + (noteEvent.type === 'rest' ? 'r' : '');
     const keys = noteEvent.keys && noteEvent.keys.length ? noteEvent.keys : [defaultRestKey(clef)];
     const noteOpts = { clef, keys, duration: durationToken };
@@ -390,7 +423,7 @@ const NotationEngine = (() => {
   // half, not the whole width) and beats line up across staves. Accidentals
   // are decided per staff against the key signature. `sel` (the selected
   // note, only passed for the measure that contains it) is drawn highlighted.
-  function buildMeasure(song, measure, staffIds, staffDefs, sel) {
+  function buildMeasure(song, measure, staffIds, staffDefs, sel, colorFor) {
     const capacity = measureCapacity(song);
     const perStaff = {};
     staffIds.forEach((staffId, staffIndex) => {
@@ -400,6 +433,8 @@ const NotationEngine = (() => {
       const voices = staffData.voices.map((voiceData, vi) => {
         const notes = voiceData.notes.map((n, ni) => {
           const sn = buildStaveNote(n, clef, vi, multiVoice);
+          const color = colorFor && colorFor(staffId, voiceData.id, ni);
+          if (color) sn.setStyle({ fillStyle: color, strokeStyle: color });
           if (sel && sel.staffId === staffId && sel.voiceId === voiceData.id && sel.noteIndex === ni) {
             const style = { fillStyle: SELECTED_COLOR, strokeStyle: SELECTED_COLOR };
             if (typeof sel.keyIndex === 'number' && n.keys.length > 1) sn.setKeyStyle(sel.keyIndex, style);
@@ -489,7 +524,12 @@ const NotationEngine = (() => {
   function render(song, container, opts) {
     opts = opts || {};
     container.innerHTML = '';
-    const P = PAGE;
+    // Strip mode (opts.strip = { width, hideTimeSignature }): one borderless
+    // area of the given width that grows to fit, with no title, page
+    // numbers or tempo. Used by the Learning Engine's staff.
+    const strip = opts.strip || null;
+    const P = strip ? { width: strip.width, height: 0, margin: { top: 14, right: 12, bottom: 6, left: 12 }, gap: 0 } : PAGE;
+    const showTime = !(strip && strip.hideTimeSignature);
 
     const group = song.staveGroups[0];
     const staffIds = group.staves;
@@ -517,7 +557,7 @@ const NotationEngine = (() => {
       return Math.max(MIN_CONTENT_WIDTH, timeBased, minW * 1.3 + FORMAT_PADDING, chordContentWidth(song, measure) + FORMAT_PADDING);
     });
 
-    const ohFirst = staveOverhead(clefs, song.key, timeSigStr, true, true);
+    const ohFirst = staveOverhead(clefs, song.key, timeSigStr, true, showTime);
     const ohLine = staveOverhead(clefs, song.key, timeSigStr, true, false);
     const ohPlain = staveOverhead(clefs, song.key, timeSigStr, false, false);
 
@@ -543,7 +583,7 @@ const NotationEngine = (() => {
 
     const measureBoxes = []; // index -> { x, width, system, lineStart }
     systems.forEach((sys, si) => {
-      const isLast = si === systems.length - 1;
+      const isLast = si === systems.length - 1 && !strip; // a strip always spans its full width
       const contentSum = sys.measures.reduce((s, m) => s + contentWidths[m.index], 0);
       const extra = isLast ? 0 : Math.max(0, lineWidth - sys.used);
       let x = leftX;
@@ -562,8 +602,8 @@ const NotationEngine = (() => {
     // Pass 3: paginate. Systems stack down each page; one that doesn't fit
     // starts the next page (a page always takes at least one system).
     const systemHeight = staffIds.length * STAVE_HEIGHT;
-    const pageBottom = P.height - P.margin.bottom;
-    const pageStartY = (i) => P.margin.top + (i === 0 ? TITLE_BLOCK_HEIGHT : 0) - SYSTEM_TOP_PAD;
+    const pageBottom = strip ? Infinity : P.height - P.margin.bottom;
+    const pageStartY = (i) => P.margin.top + (i === 0 && !strip ? TITLE_BLOCK_HEIGHT : 0) - SYSTEM_TOP_PAD;
     let pageCount = 1;
     let y = pageStartY(0);
     let onPage = 0;
@@ -578,11 +618,12 @@ const NotationEngine = (() => {
       y += sys.chordRoom + systemHeight + SYSTEM_GAP;
       onPage += 1;
     });
+    if (strip) P.height = Math.ceil(y - SYSTEM_GAP + P.margin.bottom);
 
     const pages = [];
     for (let i = 0; i < pageCount; i++) {
       const el = document.createElement('div');
-      el.className = 'score-page';
+      el.className = strip ? 'score-strip' : 'score-page';
       container.appendChild(el);
       const renderer = new Renderer(el, Renderer.Backends.SVG);
       renderer.resize(P.width, P.height);
@@ -595,9 +636,9 @@ const NotationEngine = (() => {
       svg.style.height = '100%';
       const ctx = renderer.getContext();
       pages.push({ el, ctx, offsetY: i * (P.height + P.gap) });
-      if (i > 0) drawPageNumber(ctx, i + 1);
+      if (i > 0 && !strip) drawPageNumber(ctx, i + 1);
     }
-    drawTitleBlock(pages[0].ctx, song);
+    if (!strip) drawTitleBlock(pages[0].ctx, song);
 
     const hitRegions = [];
     const noteRegions = [];
@@ -610,7 +651,8 @@ const NotationEngine = (() => {
       const sys = systems[box.system];
       const { ctx, offsetY } = pages[sys.page];
       const sysY = sys.y;
-      const perStaff = buildMeasure(song, measure, staffIds, staffDefs, sel && sel.measureIndex === measureIndex ? sel : null);
+      const colorFor = opts.noteColors ? (sid, vid, ni) => opts.noteColors[measureIndex + ':' + sid + ':' + vid + ':' + ni] : null;
+      const perStaff = buildMeasure(song, measure, staffIds, staffDefs, sel && sel.measureIndex === measureIndex ? sel : null, colorFor);
 
       // Background: selected-measure highlight.
       if (opts.selectedMeasureIndex === measureIndex) {
@@ -627,10 +669,10 @@ const NotationEngine = (() => {
           stave.addClef(staffDefs[staffIndex].clef);
           stave.addKeySignature(song.key);
         }
-        if (measureIndex === 0) {
+        if (measureIndex === 0 && showTime) {
           stave.addTimeSignature(timeSigStr);
           // Tempo mark (drawn with the music font) above the first system.
-          if (staffIndex === 0 && song.tempo && song.tempo.bpm) {
+          if (staffIndex === 0 && !strip && song.tempo && song.tempo.bpm) {
             // Lifted above the chord row when there is one.
             stave.setTempo({ name: song.tempo.label || undefined, duration: 'q', bpm: song.tempo.bpm }, sys.chordRoom ? -(sys.chordRoom + 30) : 0);
           }
@@ -697,14 +739,16 @@ const NotationEngine = (() => {
           });
           if (!notes.length) return;
           try {
-            if (notes.filter((n) => !n.isRest()).length > 1) {
-              const beams = Beam.generateBeams(notes, { groups: Beam.getDefaultBeamGroups(timeSigStr) });
+            const real = notes.filter((n) => !(n instanceof GhostNote));
+            if (real.filter((n) => !n.isRest()).length > 1) {
+              const beams = Beam.generateBeams(real, { groups: Beam.getDefaultBeamGroups(timeSigStr) });
               beams.forEach((b) => b.setContext(ctx).draw());
             }
           } catch (e) {
             // beaming is a visual nicety; never let it break rendering
           }
           notes.forEach((sn, noteIndex) => {
+            if (sn instanceof GhostNote) return; // "space" events draw nothing
             const bb = sn.getBoundingBox();
             const el = sn.getSVGElement();
             if (el) {
@@ -957,6 +1001,9 @@ const NotationEngine = (() => {
     yToPitch,
     snapToStaff,
     applyAccidental,
+    keyToMidi,
+    midiToKey,
+    keyToStaffLine,
     setAccidental,
     chordAt,
     setChord,

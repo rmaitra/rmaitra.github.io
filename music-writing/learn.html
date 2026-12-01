@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn · Loon Music Writing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Pacifico&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="learn.css">
+</head>
+<body class="learn-page">
+  <header class="topbar">
+    <h1 class="brand" aria-label="Loon Music Writing: Learn">
+      <span class="brand-loon" aria-hidden="true"><span>L</span><span>o</span><span>o</span><span>n</span></span>
+      <span class="brand-sub" aria-hidden="true">Learn</span>
+    </h1>
+    <div class="topbar-actions">
+      <span id="midiStatus" class="midi-status" data-state="off"></span>
+      <button id="midiBtn" class="ghost-btn" title="Use a MIDI keyboard plugged into this device">🎹 Connect MIDI</button>
+      <button id="soundBtn" class="ghost-btn" aria-pressed="true">🔊 Sound on</button>
+      <button id="labelsBtn" class="ghost-btn" aria-pressed="false">Key names</button>
+      <a class="btn-link" href="index.html">✎ Writer</a>
+    </div>
+  </header>
+
+  <section class="learn-bar">
+    <label>Lesson <select id="lessonSelect"></select></label>
+    <div class="mode-toggle" role="tablist" aria-label="Mode">
+      <button id="lessonModeBtn" role="tab" aria-selected="true" class="active">Lesson</button>
+      <button id="practiceModeBtn" role="tab" aria-selected="false">Practice</button>
+    </div>
+  </section>
+
+  <main class="learn-main">
+    <!-- Lesson mode -->
+    <section id="lessonPanel" class="panel">
+      <div class="lesson-head">
+        <h2 id="lessonTitle"></h2>
+        <span id="stepCounter" class="step-counter"></span>
+      </div>
+      <div class="step-progress"><div id="stepProgressBar"></div></div>
+      <p id="stepText" class="step-text"></p>
+      <div id="stepPrompt" class="step-prompt" hidden></div>
+      <div id="choiceRow" class="choice-row" hidden></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+      <div class="step-nav">
+        <button id="backBtn" class="ghost-btn">◀ Back</button>
+        <button id="nextBtn">Next ▶</button>
+      </div>
+    </section>
+
+    <!-- Practice mode -->
+    <section id="practicePanel" class="panel" hidden>
+      <div class="practice-settings">
+        <label>Clef
+          <select id="pClef">
+            <option value="treble">Treble</option>
+            <option value="bass">Bass</option>
+            <option value="both">Both (alternating)</option>
+          </select>
+        </label>
+        <label class="checkbox-label"><input type="checkbox" id="pLedger"> Ledger lines</label>
+        <label class="checkbox-label"><input type="checkbox" id="pAccidentals"> Sharps &amp; flats</label>
+        <label>Notes
+          <select id="pLength">
+            <option value="4">4</option>
+            <option value="8" selected>8</option>
+            <option value="12">12</option>
+          </select>
+        </label>
+        <label class="checkbox-label" title="Off: any C counts for a C"><input type="checkbox" id="pExact" checked> Exact octave</label>
+      </div>
+      <div class="practice-score">
+        <div><span id="sAccuracy">–</span><small>first-try accuracy</small></div>
+        <div><span id="sStreak">0</span><small>streak</small></div>
+        <div><span id="sBest">0</span><small>best streak</small></div>
+        <div><span id="sSpeed">–</span><small>notes / min</small></div>
+      </div>
+      <p id="practiceMsg" class="feedback" aria-live="polite"></p>
+      <div class="step-nav">
+        <button id="hintBtn" class="ghost-btn">Show me</button>
+        <button id="newMelodyBtn">New melody</button>
+      </div>
+      <p id="weakNotes" class="weak-notes"></p>
+    </section>
+
+    <section id="staffCard" class="staff-card">
+      <div id="staffStage" class="staff-stage">
+        <div id="staffHost" class="staff-host"></div>
+      </div>
+    </section>
+
+    <section class="keyboard-card">
+      <div class="keyboard-bar">
+        <span id="octaveInfo" class="octave-info"></span>
+      </div>
+      <div id="keyboardWrap" class="keyboard-wrap"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
+  <script src="notation-engine.js"></script>
+  <script src="score-overlay.js"></script>
+  <script src="audio.js"></script>
+  <script src="midi.js"></script>
+  <script src="keyboard.js"></script>
+  <script src="learn-app.js"></script>
+</body>
+</html>

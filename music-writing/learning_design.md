@@ -2,6 +2,33 @@
 
 Design doc for the theory-teaching half of `music-writing/`. This reuses an architecture that already exists and works elsewhere in this repo — `math/`'s Learn/Practice studio (see `math/ROADMAP.md`, `math/app.js`, `math/core.js`) — rather than inventing a new pattern: subjects → topics → a Learn tab and a Practice tab per topic, generated practice problems with automatic grading.
 
+## Built: Unit 1 (2026-12-01)
+
+`learn.html` contains all of Unit 1 from `curriculum.md`: 9 lessons, 56 steps, in `theory/unit1.json`. The page has a staff linked both ways to a piano keyboard, a built-in synth, and MIDI keyboard input.
+- **Files:**
+  - `learn-app.js`: the lesson player and Practice mode.
+  - `keyboard.js`: the SVG piano.
+  - `audio.js`: the Web Audio synth, with no samples.
+  - `midi.js`: the Web MIDI API. It works in Chrome and Edge only, and needs an https or localhost page.
+  - `learn.css`: the page styles.
+  - `notation-engine.js`: gained a **strip mode** (`render(..., { strip: { width, hideTimeSignature } })`, a borderless staff that grows to fit), `noteColors`, an invisible `type: "space"` note event, and `keyToMidi` / `midiToKey` / `keyToStaffLine`.
+- **Step types** (documented at the top of `theory/unit1.json`):
+  - `explain`: text, a staff and lit keys, with optional playback.
+  - `press`: press keys in order. Variants show the note by name, or light the next key as a guide.
+  - `name`: multiple choice with letters, octaves or accidentals.
+  - `place`: tap the staff where a note belongs.
+  - `explore`: free play mirrored on the staff, with an optional goal.
+  - `stepSize`: half step or whole step?
+- **Practice mode:**
+  - Random, mostly stepwise melodies in treble, bass, or alternating clefs, with optional ledger lines and sharps/flats.
+  - Notes are checked as you play.
+  - Wrong notes appear as a red ghost ("You played E4").
+  - Scoring shows first-try accuracy, streak and notes per minute.
+  - Notes you miss are tracked in `mw:learn:stats` and come up more often.
+  - Defaults follow the furthest lesson reached.
+- **Saved data:** progress in `mw:learn:progress`; settings in `mw:learn:practice` and `mw:learn:prefs`.
+- **Input:** every input source (on-screen keys, computer keys A–;, MIDI) goes through the same `noteOn` path.
+
 ## Mapping the math/ pattern onto music theory
 
 | math/ concept | music-writing equivalent |
@@ -16,6 +43,8 @@ Design doc for the theory-teaching half of `music-writing/`. This reuses an arch
 The key reuse point: **the Learning Engine doesn't need its own staff-rendering code.** `notation-engine.js` from the Writer Engine (see `writer_design.md`) already turns a JSON note/measure structure into rendered VexFlow notation; the Learning Engine's generators just need to produce that same small JSON shape for a question ("here's a measure, name the third note") and render it read-only, no editing UI attached.
 
 ## Topics (initial set)
+
+> **Superseded by [`curriculum.md`](curriculum.md)** (2026-12-01): the full ordered curriculum, 9 units plus an ear-training track and ~80 lessons from reading the staff to jazz harmony. The six topics below are its Units 1–5 and part of 7, kept here as the original starter set.
 
 Following the README's ask for "topics, and sub topics," structured the same granularity as `math/ROADMAP.md`'s topic list:
 
