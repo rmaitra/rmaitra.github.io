@@ -130,5 +130,16 @@
         "image":"",
         "gradient":"linear-gradient(135deg, #0b1f3a 0%, #2563eb 100%)",
         "link":"/interior_design/"
+    },
+    {
+        "title":"Loon Music Writing",
+        "description":"Write sheet music, piano scores and jazz lead sheets in your browser, then learn to read music with interactive lessons, a playable keyboard and MIDI support.",
+        "subtitle":"",
+        "footer":"",
+        "category": "Random",
+        "type":"link",
+        "image":"",
+        "gradient":"linear-gradient(135deg, #2e1a05 0%, #8a3a12 100%)",
+        "link":"/music-writing/"
     }
 ]
