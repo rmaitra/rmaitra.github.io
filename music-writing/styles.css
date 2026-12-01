@@ -1,0 +1,414 @@
+:root {
+  --bg: #000;
+  --surface: #0d0d0d;
+  --surface2: #141414;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --text: #e0e0e0;
+  --dim: #888;
+  --accent: #4a9eff;
+  --red: #e05555;
+  /* The score is shown as white US Letter pages on a dark desk: VexFlow
+     draws in black/grey, and the pages match the printed output. */
+  --paper: #fdfcf8;
+  --desk: #1b1b1b;
+  --ink-accent: #1f6fd6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.topbar {
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Wordmark: chunky cartoon "Loon" with bouncing, tilted letters and an
+   outlined drop shadow, then "Music Writing" in a looser script. */
+.brand {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1;
+  font-weight: normal;
+}
+.brand-loon {
+  display: inline-flex;
+  font-family: 'Luckiest Guy', 'Arial Black', Impact, sans-serif;
+  font-size: 2rem;
+  color: #ffc93c;
+  /* dark outline + offset red-orange shadow */
+  text-shadow:
+    -1.5px -1.5px 0 #141414, 1.5px -1.5px 0 #141414,
+    -1.5px 1.5px 0 #141414, 1.5px 1.5px 0 #141414,
+    3px 4px 0 #e4572e;
+}
+.brand-loon span { display: inline-block; }
+.brand-loon span:nth-child(1) { transform: rotate(-8deg) translateY(1px); }
+.brand-loon span:nth-child(2) { transform: rotate(6deg) translateY(-3px); }
+.brand-loon span:nth-child(3) { transform: rotate(-5deg) translateY(1px); }
+.brand-loon span:nth-child(4) { transform: rotate(7deg) translateY(-2px); }
+.brand-sub {
+  font-family: 'Pacifico', 'Brush Script MT', cursive;
+  font-size: 1.05rem;
+  color: #f4ead5;
+  white-space: nowrap;
+  transform: rotate(-3deg) translateY(-2px);
+}
+@media (max-width: 640px) {
+  .brand-loon { font-size: 1.5rem; }
+  .brand-sub { font-size: 0.85rem; }
+}
+
+button {
+  font-family: inherit;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.35; cursor: default; }
+button:disabled:hover { border-color: var(--border2); }
+button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.ghost-btn { background: transparent; }
+button.danger-btn:hover { border-color: var(--red); color: var(--red); }
+
+input, select {
+  font-family: inherit;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+.tiny-input { width: 4.5em; text-align: center; }
+
+label {
+  font-size: 0.72rem;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.checkbox-label { flex-direction: row; }
+
+.metadata-bar, .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 18px;
+  border-right: 1px solid var(--border);
+}
+.tool-group:last-child { border-right: none; }
+
+.tool-label {
+  font-size: 0.7rem;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.duration-buttons, .accidental-buttons {
+  display: flex;
+  gap: 4px;
+}
+.duration-buttons button { font-size: 1.1rem; min-width: 2.2em; }
+
+.hint {
+  margin: 10px 28px;
+  font-size: 0.72rem;
+  color: var(--dim);
+  line-height: 1.7;
+  /* Fixed two-line height: the hint swaps to the selection readout when a
+     note is selected, and the score below must not jump when it does. */
+  height: 3.4em;
+  overflow: hidden;
+}
+.hint strong { color: var(--text); font-weight: 600; }
+.hint .keys { display: block; }
+kbd {
+  font-family: inherit;
+  font-size: 0.68rem;
+  padding: 0 4px;
+  border: 1px solid var(--border2);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.staff-container {
+  margin: 0 28px 40px;
+  padding: 24px 20px;
+  background: var(--desk);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+/* The pages and the interaction overlay share one origin. Sizes are set
+   from JS for the current zoom. */
+.score-stage {
+  position: relative;
+  margin: 0 auto;
+  /* One-finger scrolling stays native; pinch and press-and-hold gestures
+     are handled in editor.js. No iOS loupe/callout on long-press. */
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.score-pages {
+  display: flex;
+  flex-direction: column;
+  /* Pages are redrawn on every edit. If a touch started on a page element
+     that then gets replaced, the browser keeps sending that touch's events
+     to the removed element, and the gesture breaks. So the pages ignore
+     pointer input and all touches belong to the (persistent) stage; every
+     hit test works from coordinates anyway. */
+  pointer-events: none;
+}
+/* VexFlow gives noteheads pointer-events="bounding-box"; CSS overrides it. */
+.score-pages svg,
+.score-pages svg * { pointer-events: none; }
+.score-page {
+  background: var(--paper);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+.score-page svg { display: block; }
+.score-page .vf-stave { stroke: #5c574c; fill: #5c574c; }
+
+.score-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.ghost-head { fill: var(--ink-accent); fill-opacity: 0.55; }
+.ghost-head.hollow { fill: none; stroke: var(--ink-accent); stroke-opacity: 0.75; stroke-width: 1.8; }
+.ghost-stem, .ghost-flag { stroke: var(--ink-accent); stroke-opacity: 0.6; stroke-width: 1.4; fill: none; }
+.ghost-ledger { stroke: var(--ink-accent); stroke-opacity: 0.6; stroke-width: 1.4; }
+.ghost-dot { fill: var(--ink-accent); fill-opacity: 0.7; }
+.ghost-accidental { fill: var(--ink-accent); fill-opacity: 0.75; font-size: 20px; font-family: serif; }
+.ghost-rest { fill: var(--ink-accent); fill-opacity: 0.18; stroke: var(--ink-accent); stroke-opacity: 0.6; stroke-dasharray: 3 2; }
+.ghost-caret { stroke: var(--ink-accent); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 3; }
+/* Overlay text is in page units; pages usually display below 1:1, so it's sized up. */
+.ghost-label { font-size: 15px; font-family: Helvetica, Arial, sans-serif; fill: #fff; }
+.ghost-label-bg { fill: var(--ink-accent); fill-opacity: 0.85; }
+.chord-ghost-box { fill: var(--ink-accent); fill-opacity: 0.08; stroke: var(--ink-accent); stroke-opacity: 0.6; stroke-dasharray: 4 3; }
+.chord-ghost-text { font-size: 17px; font-family: Georgia, "Times New Roman", serif; fill: var(--ink-accent); fill-opacity: 0.85; }
+/* Inline chord-symbol editor; positioned and font-sized from JS for the zoom. */
+.chord-input {
+  position: absolute;
+  z-index: 5;
+  width: 7em;
+  padding: 0 4px;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #111;
+  background: #fff;
+  border: 2px solid var(--ink-accent);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.chord-input[hidden] { display: none; }
+.loupe-bg { fill: var(--paper); }
+.loupe-ring { fill: none; stroke: var(--ink-accent); }
+.ov-loupe { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.hover-box { fill: var(--ink-accent); fill-opacity: 0.06; stroke: var(--ink-accent); stroke-opacity: 0.45; stroke-width: 1; }
+.score-overlay .warn { --ink-accent: #c43c3c; }
+.selection-box { fill: var(--ink-accent); fill-opacity: 0.1; stroke: var(--ink-accent); stroke-width: 1.5; }
+
+.overlay-panel {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.overlay-panel[hidden] { display: none; }
+.panel-card {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 28px;
+  max-width: 580px;
+  text-align: center;
+}
+.panel-card h2 { margin-top: 0; font-size: 1rem; }
+.panel-card p { color: var(--dim); font-size: 0.8rem; }
+.preset-choices {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin: 18px 0;
+}
+.preset-btn {
+  flex: 1;
+  padding: 16px 12px;
+  line-height: 1.6;
+}
+.preset-btn span { font-size: 0.7rem; color: var(--dim); font-weight: normal; }
+
+/* ---- Phones / narrow screens ----------------------------------------------
+   The top bar's buttons, the song-details bar, the toolbar and the hint
+   become single rows that scroll sideways instead of wrapping into tall
+   stacks, so the score stays near the top of the screen. */
+@media (max-width: 760px) {
+  .topbar { padding: 12px 16px; }
+  .topbar-actions,
+  .metadata-bar,
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topbar-actions { width: 100%; padding-bottom: 2px; }
+  .save-status { min-width: 0; }
+  .metadata-bar, .toolbar { gap: 16px; padding: 10px 16px; }
+  /* Nothing inside a scrolling row may shrink or wrap. */
+  .topbar-actions > *,
+  .metadata-bar > *,
+  .toolbar > *,
+  .tool-group > * { flex-shrink: 0; }
+  .metadata-bar label,
+  .toolbar label,
+  .topbar-actions label,
+  .tool-group button { white-space: nowrap; }
+  .tool-group { flex-shrink: 0; padding-right: 14px; }
+  /* Same fixed height as on desktop (so the score never jumps), but each
+     line scrolls sideways instead of being cut off. */
+  .hint { margin: 8px 16px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .staff-container { margin: 0 8px 24px; padding: 12px 8px; }
+}
+
+/* ---- Saving, song list, toast ------------------------------------------ */
+.save-status { font-size: 0.72rem; color: var(--dim); min-width: 6.5em; text-align: right; }
+.save-status.error { color: var(--red); }
+.save-status:empty { display: none; }
+
+/* Buttons only for touch screens (no hover, coarse pointer). */
+.touch-only { display: none !important; }
+@media (hover: none) and (pointer: coarse) {
+  .touch-only { display: flex !important; }
+}
+
+.songs-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 100vw);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface2);
+  border-left: 1px solid var(--border2);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.5);
+}
+.songs-panel[hidden] { display: none; }
+.songs-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 6px;
+}
+.songs-panel-head h2 { margin: 0; font-size: 0.95rem; }
+.songs-note { margin: 0 18px 10px; font-size: 0.72rem; color: var(--dim); line-height: 1.5; }
+.song-list { list-style: none; margin: 0; padding: 0 10px 16px; overflow-y: auto; }
+.song-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.song-item.current { background: rgba(74, 158, 255, 0.12); }
+.song-open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.song-open strong {
+  display: block;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.song-open span { font-size: 0.68rem; color: var(--dim); }
+.song-item .ghost-btn { padding: 5px 8px; font-size: 0.7rem; }
+.song-empty { padding: 12px 8px; font-size: 0.78rem; color: var(--dim); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.toast.error { border-color: var(--red); }
+.toast[hidden] { display: none; }
+
+/* ---- Print / PDF: one .score-page per sheet of US Letter --------------- */
+@page {
+  size: letter;
+  margin: 0;
+}
+@media print {
+  body { background: #fff; }
+  .topbar, .metadata-bar, .toolbar, .hint, .overlay-panel, .score-overlay, .chord-input, .songs-panel, .toast { display: none !important; }
+  .staff-container { margin: 0; padding: 0; border: none; background: none; overflow: visible; }
+  .score-stage { width: auto !important; }
+  .score-pages { gap: 0 !important; }
+  .score-page {
+    width: 8.5in !important;
+    height: 11in !important;
+    box-shadow: none;
+    background: #fff;
+    break-after: page;
+  }
+  .score-page:last-child { break-after: auto; }
+}

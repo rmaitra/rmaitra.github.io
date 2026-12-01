@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loon Music Writing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Pacifico&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand" aria-label="Loon Music Writing">
+      <span class="brand-loon" aria-hidden="true"><span>L</span><span>o</span><span>o</span><span>n</span></span>
+      <span class="brand-sub" aria-hidden="true">Music Writing</span>
+    </h1>
+    <div class="topbar-actions">
+      <span id="saveStatus" class="save-status" aria-live="polite"></span>
+      <button id="songsBtn" class="ghost-btn">Songs</button>
+      <button id="importBtn" class="ghost-btn" title="Open a song from a .json file">Import JSON</button>
+      <button id="exportBtn" class="ghost-btn" title="Download this song as a .json file">Export JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <label>Zoom
+        <select id="zoomSelect">
+          <option value="fit" selected>Fit width</option>
+          <option value="0.5">50%</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+      </label>
+      <button id="printBtn" class="ghost-btn">Print / PDF</button>
+      <button id="newSongBtn">New Song</button>
+    </div>
+  </header>
+
+  <aside id="songsPanel" class="songs-panel" hidden aria-label="Saved songs">
+    <div class="songs-panel-head">
+      <h2>Your songs</h2>
+      <button id="closeSongsBtn" class="ghost-btn" aria-label="Close">✕</button>
+    </div>
+    <p class="songs-note">Songs save automatically in this browser. Use Export JSON to keep a copy or move a song to another device.</p>
+    <ul id="songList" class="song-list"></ul>
+  </aside>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <div id="newSongPanel" class="overlay-panel" hidden>
+    <div class="panel-card">
+      <h2>New Song</h2>
+      <p>Choose a staff layout to start from.</p>
+      <div class="preset-choices">
+        <button class="preset-btn" data-preset="single">Single Staff<br><span>Melody line</span></button>
+        <button class="preset-btn" data-preset="piano">Grand Staff<br><span>Piano — treble &amp; bass</span></button>
+        <button class="preset-btn" data-preset="leadsheet">Lead Sheet<br><span>Melody + chord symbols</span></button>
+      </div>
+      <button id="cancelNewSong" class="ghost-btn">Cancel</button>
+    </div>
+  </div>
+
+  <section class="metadata-bar">
+    <label>Title <input id="titleInput" type="text"></label>
+    <label>Composer <input id="composerInput" type="text"></label>
+    <label>Key <select id="keySelect"></select></label>
+    <label class="time-sig-label">Time
+      <input id="beatsInput" type="number" min="1" max="32" class="tiny-input"> /
+      <select id="beatUnitSelect">
+        <option value="2">2</option>
+        <option value="4">4</option>
+        <option value="8">8</option>
+        <option value="16">16</option>
+      </select>
+    </label>
+    <label>Tempo <input id="tempoInput" type="number" min="1" max="400" class="tiny-input"> BPM</label>
+  </section>
+
+  <section class="toolbar">
+    <div class="tool-group" id="targetGroup" hidden>
+      <label>Writing to <select id="targetSelect"></select></label>
+      <button id="addVoiceBtn" class="ghost-btn">+ Voice</button>
+    </div>
+
+    <div class="tool-group touch-only">
+      <button id="chordModeBtn" aria-pressed="false" title="While on, press-and-hold adds a pitch to the selected note (like Shift+click)">Chord</button>
+      <button id="deleteNoteBtn" class="danger-btn" disabled>Delete Note</button>
+    </div>
+
+    <div class="tool-group">
+      <span class="tool-label">Duration</span>
+      <div class="duration-buttons">
+        <button data-dur="w" title="Whole">𝅝</button>
+        <button data-dur="h" title="Half">𝅗𝅥</button>
+        <button data-dur="q" class="active" title="Quarter">♩</button>
+        <button data-dur="8" title="Eighth">♪</button>
+        <button data-dur="16" title="Sixteenth">𝅘𝅥𝅯</button>
+      </div>
+      <label class="checkbox-label"><input type="checkbox" id="dottedToggle"> Dotted</label>
+      <label class="checkbox-label"><input type="checkbox" id="restToggle"> Rest</label>
+    </div>
+
+    <div class="tool-group">
+      <span class="tool-label">Accidental</span>
+      <div class="accidental-buttons">
+        <button data-acc="key" class="active" title="Follow the key signature (F is F♯ in G major)">Key</button>
+        <button data-acc="n" title="Natural">♮</button>
+        <button data-acc="#" title="Sharp">♯</button>
+        <button data-acc="b" title="Flat">♭</button>
+      </div>
+    </div>
+
+
+    <div class="tool-group">
+      <button id="addMeasureBtn">+ Measure</button>
+      <button id="deleteMeasureBtn" class="danger-btn">Delete Selected Measure</button>
+      <button id="deleteLastNoteBtn" class="ghost-btn">⌫ Undo Last Note</button>
+    </div>
+  </section>
+
+  <p class="hint" id="hint">Hover the staff to preview where a note will land, then click to place it — full measures roll over to the next one. <kbd>Space</kbd> adds a rest.<span class="keys"><kbd>Shift</kbd>+click adds a pitch to the previous note as a chord. Click a note to select it, then drag it or use the arrow keys. Click just above the staff to add a chord symbol (<kbd>Tab</kbd> moves to the next beat).</span></p>
+
+  <div id="staffContainer" class="staff-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
+  <script src="notation-engine.js"></script>
+  <script src="score-overlay.js"></script>
+  <script src="storage.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
